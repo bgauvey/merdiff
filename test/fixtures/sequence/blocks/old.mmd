@@ -1,0 +1,9 @@
+sequenceDiagram
+    loop Every minute
+        A->>B: poll
+    end
+    alt success
+        B-->>A: data
+    else failure
+        B-->>A: error
+    end

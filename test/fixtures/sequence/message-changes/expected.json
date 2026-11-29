@@ -1,0 +1,7 @@
+{
+  "changes": [
+    { "element": "message", "oldId": "A->>B: Login", "id": "A->>B: Sign in", "change": "modified", "properties": ["text"] },
+    { "element": "message", "oldId": "B-->>A: Token", "id": "B--)A: Token", "change": "modified", "properties": ["arrow"] },
+    { "element": "message", "id": "B-->>A: Data", "change": "added" }
+  ]
+}

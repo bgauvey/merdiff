@@ -1,0 +1,6 @@
+{
+  "changes": [
+    { "element": "message", "id": "A->>B: one", "change": "removed" },
+    { "element": "message", "id": "A->>B: one", "change": "added" }
+  ]
+}

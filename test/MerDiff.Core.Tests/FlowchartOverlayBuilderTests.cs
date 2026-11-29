@@ -30,7 +30,7 @@ public class FlowchartOverlayBuilderTests
         var newText = File.ReadAllText(Path.Combine(FixtureRoot, fixture, "new.mmd"));
         var compared = Compare(oldText, newText);
         var newDiagram = FlowchartParser.Parse(newText);
-        var overlay = FlowchartParser.Parse(compared.Overlay.Mermaid);
+        var overlay = FlowchartParser.Parse(compared.Overlay!.Mermaid);
 
         // Everything in the new version is still there, unchanged, with edges at the same indexes.
         foreach (var (id, node) in newDiagram.Nodes)
@@ -59,7 +59,7 @@ public class FlowchartOverlayBuilderTests
         var compared = Compare(
             "flowchart LR\nsubgraph shop[Shop]\n  A[Cart] --> B[Pay]\n  X[Coupon]\nend\nB --> C",
             "flowchart LR\nsubgraph shop[Shop]\n  A[Cart] --> B[Pay]\nend\nB --> C");
-        var overlay = FlowchartParser.Parse(compared.Overlay.Mermaid);
+        var overlay = FlowchartParser.Parse(compared.Overlay!.Mermaid);
 
         var ghost = overlay.Nodes[FlowchartOverlayBuilder.GhostPrefix + "X"];
         Assert.Equal("shop", ghost.SubgraphId);
@@ -83,7 +83,7 @@ public class FlowchartOverlayBuilderTests
             API --> DB
             """,
             "flowchart TB\nAPI --> DB");
-        var overlay = FlowchartParser.Parse(compared.Overlay.Mermaid);
+        var overlay = FlowchartParser.Parse(compared.Overlay!.Mermaid);
         var g = FlowchartOverlayBuilder.GhostPrefix;
 
         Assert.Equal(g + "legacy", overlay.Subgraphs[g + "batch"].ParentId);
@@ -102,7 +102,7 @@ public class FlowchartOverlayBuilderTests
     public void Locate_points_removed_elements_at_their_ghosts_and_others_at_the_new_ids()
     {
         var compared = Compare("flowchart LR\nA --> B\nB --> X", "flowchart LR\nA --> B\nB --> C");
-        var overlay = compared.Overlay;
+        var overlay = compared.Overlay!;
         ElementDiff Find(ElementKind kind, string id) => compared.Diff.Elements.Single(e => e.Kind == kind && e.Id == id);
 
         Assert.Equal((FlowchartOverlayBuilder.GhostPrefix + "X", null), overlay.Locate(Find(ElementKind.Node, "X")));
@@ -116,7 +116,7 @@ public class FlowchartOverlayBuilderTests
     {
         var g = FlowchartOverlayBuilder.GhostPrefix;
         var compared = Compare("flowchart LR\nX[Old]", $"flowchart LR\n{g}X[Already taken]");
-        var overlay = FlowchartParser.Parse(compared.Overlay.Mermaid);
+        var overlay = FlowchartParser.Parse(compared.Overlay!.Mermaid);
 
         Assert.Equal("Already taken", overlay.Nodes[g + "X"].Label.TrimStart('+', ' '));
         Assert.Equal("− Old", overlay.Nodes[g + "X_"].Label);
@@ -126,9 +126,9 @@ public class FlowchartOverlayBuilderTests
     public void Without_removals_the_overlay_is_the_highlighted_new_side_plus_the_ghost_class()
     {
         var compared = Compare("flowchart LR\nA --> B", "flowchart LR\nA --> B --> C");
-        Assert.StartsWith(compared.NewMermaid, compared.Overlay.Mermaid);
-        Assert.DoesNotContain("removed elements", compared.Overlay.Mermaid);
-        Assert.Empty(compared.Overlay.GhostIds);
+        Assert.StartsWith(compared.NewMermaid, compared.Overlay!.Mermaid);
+        Assert.DoesNotContain("removed elements", compared.Overlay!.Mermaid);
+        Assert.Empty(compared.Overlay!.GhostIds);
     }
 
     [Theory]

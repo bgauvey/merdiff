@@ -24,6 +24,13 @@ public sealed class MermaidInterop : IAsyncDisposable
     public async Task<string?> RenderAsync(ElementReference viewport, string source) =>
         await (await _module.Value).InvokeAsync<string?>("render", viewport, source);
 
+    /// <summary>Highlights changed elements in a rendered sequence diagram.</summary>
+    /// <param name="viewport">The viewport showing the diagram.</param>
+    /// <param name="marks">The elements to highlight.</param>
+    /// <returns>How many marks were found in the diagram and applied.</returns>
+    public async Task<int> MarkSequenceAsync(ElementReference viewport, IReadOnlyList<SvgMark> marks) =>
+        await (await _module.Value).InvokeAsync<int>("markSequence", viewport, marks);
+
     /// <summary>Links two viewports so panning or zooming one moves the other while sync is on.</summary>
     /// <param name="a">The first viewport.</param>
     /// <param name="b">The second viewport.</param>

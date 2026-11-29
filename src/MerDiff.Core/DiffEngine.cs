@@ -1,5 +1,6 @@
 using MerDiff.Core.Diffing;
 using MerDiff.Core.Flowchart;
+using MerDiff.Core.Sequence;
 
 namespace MerDiff.Core;
 
@@ -28,39 +29,49 @@ public static class DiffEngine
                 oldType, newType);
         }
 
-        if (oldType != DiagramType.Flowchart)
+        return oldType switch
         {
-            return new DiffOutcome.Fallback(
+            DiagramType.Flowchart => Compare(oldText, newText, oldType, FlowchartParser.Parse, (o, n) =>
+            {
+                var diff = FlowchartDiffer.Compare(o, n);
+                return new DiffOutcome.Compared(
+                    diff,
+                    FlowchartHighlighter.Highlight(oldText, o, diff, DiffSide.Old),
+                    FlowchartHighlighter.Highlight(newText, n, diff, DiffSide.New),
+                    FlowchartOverlayBuilder.Build(newText, o, n, diff));
+            }),
+            DiagramType.Sequence => Compare(oldText, newText, oldType, SequenceParser.Parse,
+                (o, n) => new DiffOutcome.Compared(SequenceDiffer.Compare(o, n), oldText, newText, null)),
+            _ => new DiffOutcome.Fallback(
                 FallbackReason.UnsupportedType,
                 $"MerDiff can't compare '{Describe(oldKeyword)}' diagrams yet.",
-                oldType, newType);
-        }
+                oldType, newType),
+        };
+    }
 
-        FlowchartDiagram oldDiagram, newDiagram;
+    /// <summary>Parses both sides, turning a parse error into a syntax fallback that names the side.</summary>
+    private static DiffOutcome Compare<T>(string oldText, string newText, DiagramType type, Func<string, T> parse, Func<T, T, DiffOutcome> compare)
+    {
+        T oldDiagram, newDiagram;
         try
         {
-            oldDiagram = FlowchartParser.Parse(oldText);
+            oldDiagram = parse(oldText);
         }
         catch (MermaidSyntaxException ex)
         {
-            return SyntaxFallback(DiffSide.Old, ex, oldType, newType);
+            return SyntaxFallback(DiffSide.Old, ex, type, type);
         }
 
         try
         {
-            newDiagram = FlowchartParser.Parse(newText);
+            newDiagram = parse(newText);
         }
         catch (MermaidSyntaxException ex)
         {
-            return SyntaxFallback(DiffSide.New, ex, oldType, newType);
+            return SyntaxFallback(DiffSide.New, ex, type, type);
         }
 
-        var diff = FlowchartDiffer.Compare(oldDiagram, newDiagram);
-        return new DiffOutcome.Compared(
-            diff,
-            FlowchartHighlighter.Highlight(oldText, oldDiagram, diff, DiffSide.Old),
-            FlowchartHighlighter.Highlight(newText, newDiagram, diff, DiffSide.New),
-            FlowchartOverlayBuilder.Build(newText, oldDiagram, newDiagram, diff));
+        return compare(oldDiagram, newDiagram);
     }
 
     private static DiffOutcome.Fallback SyntaxFallback(DiffSide side, MermaidSyntaxException ex, DiagramType oldType, DiagramType newType) =>

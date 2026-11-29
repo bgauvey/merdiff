@@ -1,0 +1,7 @@
+{
+  "changes": [
+    { "element": "block", "oldId": "loop Every minute", "id": "loop Every 5 minutes", "change": "modified", "properties": ["label"] },
+    { "element": "block", "id": "alt success", "change": "modified", "properties": ["branches"] },
+    { "element": "message", "id": "B-->>A: retry later", "change": "added" }
+  ]
+}

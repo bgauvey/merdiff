@@ -76,3 +76,26 @@ h1:focus {
         outline: 3px solid #1b6ec2;
     }
 }
+
+/* MerDiff: sequence diagram highlights, applied to Mermaid's SVG by merdiff.js. Same colours and
+   line patterns as the flowchart highlights (FlowchartHighlighter). */
+svg .merdiff-mark { stroke-width: 3px !important; }
+svg .merdiff-mark.merdiff-added { stroke: #15803d !important; }
+svg .merdiff-mark.merdiff-removed { stroke: #b91c1c !important; stroke-dasharray: 6 4 !important; }
+svg .merdiff-mark.merdiff-modified { stroke: #b45309 !important; stroke-dasharray: 8 3 2 3 !important; }
+svg .merdiff-mark.merdiff-renamed { stroke: #1d4ed8 !important; }
+svg .merdiff-mark.merdiff-stylechanged { stroke: #6b7280 !important; stroke-width: 2px !important; stroke-dasharray: 2 3 !important; }
+svg rect.merdiff-mark.merdiff-added { fill: #16a34a33 !important; }
+svg rect.merdiff-mark.merdiff-removed { fill: #dc262633 !important; }
+svg rect.merdiff-mark.merdiff-modified { fill: #f59e0b33 !important; }
+svg rect.merdiff-mark.merdiff-renamed { fill: #2563eb33 !important; }
+svg text.merdiff-text { font-weight: 600 !important; }
+svg text.merdiff-text-added { fill: #15803d !important; }
+svg text.merdiff-text-removed { fill: #b91c1c !important; }
+svg text.merdiff-text-modified { fill: #b45309 !important; }
+svg .merdiff-badge rect { stroke-width: 1.5px; }
+svg .merdiff-badge text { font: 700 12px system-ui, sans-serif; fill: #fff; stroke: none; }
+svg .merdiff-badge-added rect { fill: #15803d; stroke: #15803d; }
+svg .merdiff-badge-removed rect { fill: #b91c1c; stroke: #b91c1c; }
+svg .merdiff-badge-modified rect { fill: #b45309; stroke: #b45309; }
+svg .merdiff-badge-renamed rect { fill: #1d4ed8; stroke: #1d4ed8; }

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    { "element": "participant", "id": "U", "change": "modified", "properties": ["kind"] },
+    { "element": "participant", "id": "S", "change": "modified", "properties": ["label"] },
+    { "element": "participant", "id": "C", "change": "added" },
+    { "element": "participant", "id": "L", "change": "removed" },
+    { "element": "message", "id": "S->>L: log", "change": "removed" },
+    { "element": "message", "id": "S->>C: lookup", "change": "added" }
+  ]
+}

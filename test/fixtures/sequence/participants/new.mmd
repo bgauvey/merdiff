@@ -1,0 +1,6 @@
+sequenceDiagram
+    actor U as User
+    participant S as API server
+    participant C as Cache
+    U->>S: hi
+    S->>C: lookup

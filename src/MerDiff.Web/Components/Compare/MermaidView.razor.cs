@@ -25,6 +25,10 @@ public partial class MermaidView
     [Parameter]
     public bool Tall { get; set; }
 
+    /// <summary>Sequence diagram highlights to draw onto the SVG after each render, or null.</summary>
+    [Parameter]
+    public IReadOnlyList<SvgMark>? Marks { get; set; }
+
     /// <summary>Raised after each render, with Mermaid's error message or null on success.</summary>
     [Parameter]
     public EventCallback<string?> Rendered { get; set; }
@@ -42,6 +46,11 @@ public partial class MermaidView
 
         _renderedSource = Source;
         var error = await Interop.RenderAsync(Viewport, Source);
+        if (error is null && Marks is { Count: > 0 } marks)
+        {
+            await Interop.MarkSequenceAsync(Viewport, marks);
+        }
+
         if (error != _error)
         {
             _error = error;

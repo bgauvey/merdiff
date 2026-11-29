@@ -57,6 +57,11 @@ Keeping the engine separate leaves room for a future CLI (`merdiff diff a.mmd b.
 - Participants are matched by ID. Participant order is ignored.
 - Messages are an **ordered** list, aligned with longest common subsequence on (from, to, text, arrow). A moved message shows as removed in one place and added in another.
 - `loop`, `alt` and `opt` blocks are compared as nested lists. Notes and activations are elements too.
+- *As built (step 6):*
+  - Between two aligned statements, an unmatched old and new statement of the same kind are paired as **modified**: messages between the same participants, notes over the same participants, blocks of the same kind. So a changed message text reads as one modified message.
+  - Block branches (`else`/`and`/`option`) align by label, so inserting a branch doesn't shift the others.
+  - Highlights are applied to Mermaid's SVG using the `data-id="i<n>"` tags Mermaid 12 draws. The parser computes the same index.
+  - Sequence diagrams are shown side by side only; there is no overlay.
 
 ### Fallback
 

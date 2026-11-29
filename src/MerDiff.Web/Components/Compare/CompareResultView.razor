@@ -2,7 +2,8 @@
 {
     case DiffOutcome.Compared compared:
         <div class="workspace">
-            <DiffViewer @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" Overlay="compared.Overlay" />
+            <DiffViewer @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" Overlay="compared.Overlay"
+                        OldMarks="SequenceMarks.For(compared.Diff, DiffSide.Old)" NewMarks="SequenceMarks.For(compared.Diff, DiffSide.New)" />
             <ChangeListPanel Diff="compared.Diff" OnSelect="FocusAsync" />
         </div>
         break;

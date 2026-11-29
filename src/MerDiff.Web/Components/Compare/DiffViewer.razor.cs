@@ -33,6 +33,14 @@ public partial class DiffViewer
     [Parameter, EditorRequired]
     public string NewSource { get; set; } = "";
 
+    /// <summary>Sequence diagram highlights for the old pane, or null.</summary>
+    [Parameter]
+    public IReadOnlyList<SvgMark>? OldMarks { get; set; }
+
+    /// <summary>Sequence diagram highlights for the new pane, or null.</summary>
+    [Parameter]
+    public IReadOnlyList<SvgMark>? NewMarks { get; set; }
+
     /// <summary>The overlay diagram, or null to offer side by side only.</summary>
     [Parameter]
     public OverlayDiagram? Overlay { get; set; }

@@ -23,7 +23,7 @@ public class DiffEngineTests
     }
 
     [Theory]
-    [InlineData("sequenceDiagram\nA->>B: hi", "sequenceDiagram\nA->>B: hello", DiagramType.Sequence)]
+    [InlineData("stateDiagram-v2\n[*] --> A", "stateDiagram-v2\n[*] --> B", DiagramType.State)]
     [InlineData("classDiagram\nA <|-- B", "classDiagram\nA <|-- C", DiagramType.Class)]
     [InlineData("pie\n\"a\": 1", "pie\n\"a\": 2", DiagramType.Other)]
     public void Unsupported_types_fall_back(string oldText, string newText, DiagramType type)

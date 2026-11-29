@@ -1,0 +1,11 @@
+sequenceDiagram
+    loop Every 5 minutes
+        A->>B: poll
+    end
+    alt success
+        B-->>A: data
+    else timeout
+        B-->>A: retry later
+    else failure
+        B-->>A: error
+    end

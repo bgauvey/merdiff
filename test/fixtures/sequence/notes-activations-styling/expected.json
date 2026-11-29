@@ -1,0 +1,10 @@
+{
+  "changes": [
+    { "element": "message", "oldId": "A->>B: start", "id": "A->>+B: start", "change": "modified", "properties": ["activation"] },
+    { "element": "note", "oldId": "note right of B: thinking", "id": "note left of B: thinking hard", "change": "modified", "properties": ["text", "placement"] },
+    { "element": "activation", "id": "activate A", "change": "added" },
+    { "element": "block", "oldId": "rect rgb(200, 220, 255)", "id": "rect rgb(255, 230, 200)", "change": "styleChanged", "properties": ["color"] },
+    { "element": "activation", "id": "deactivate A", "change": "added" }
+  ],
+  "diagramChanges": ["autonumber"]
+}

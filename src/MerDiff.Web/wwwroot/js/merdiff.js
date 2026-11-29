@@ -229,6 +229,18 @@ export function findElement(viewport, kind, id, index) {
         return [...svg.querySelectorAll("g.cluster")].find(g => g.id === id || g.id.endsWith(`-${id}`)) ?? null;
     }
 
+    if (kind === "message" || kind === "note" || kind === "block") {
+        return sequenceElement(svg, kind, index);
+    }
+
+    if (kind === "participant") {
+        return svg.querySelector(`[data-et="participant"][data-id="${cssEscape(id)}"]`);
+    }
+
+    if (kind === "activation") {
+        return null; // activations aren't drawn as separate elements
+    }
+
     // Edges: Mermaid draws edge paths in declaration order, which is the index linkStyle uses.
     const paths = svg.querySelectorAll(".edgePaths > path, .edgePaths > g > path");
     return index != null && index < paths.length ? paths[index] : null;
@@ -259,4 +271,103 @@ export function focus(viewport, kind, id, index) {
     el.classList.add("merdiff-pulse");
     setTimeout(() => el.classList.remove("merdiff-pulse"), 1700);
     return true;
+}
+
+// ---- Sequence diagram highlights -------------------------------------------------------------
+// Mermaid has no styling syntax for sequence messages, so highlights are applied to the rendered SVG.
+// Mermaid 12 tags drawn statements with data-et (element type) and data-id="i<n>", where n is the
+// statement's index in Mermaid's internal list; the C# parser computes the same index.
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const BADGES = { added: "+", removed: "−", modified: "~", renamed: "→" };
+const SEQUENCE_TYPES = { message: "message", note: "note", block: "control-structure" };
+
+function sequenceElement(svg, kind, index) {
+    return index == null ? null : svg.querySelector(`[data-et="${SEQUENCE_TYPES[kind]}"][data-id="i${index}"]`);
+}
+
+/** The shapes to colour for one marked element. */
+function sequenceShapes(svg, kind, id, index, change) {
+    if (kind === "participant") {
+        const top = svg.querySelector(`[data-et="participant"][data-id="${cssEscape(id)}"]`);
+        // The lifeline runs through every message, so only colour it when the whole participant is new or gone.
+        const withLifeline = change === "added" || change === "removed";
+        const named = [...svg.querySelectorAll(`[name="${cssEscape(id)}"]`)]
+            .filter(el => withLifeline || !el.classList.contains("actor-line"));
+        const topShapes = top ? [...top.querySelectorAll("rect, circle, line, path")] : [];
+        return [...new Set([...topShapes, ...named])];
+    }
+
+    const el = sequenceElement(svg, kind, index);
+    if (!el) {
+        return [];
+    }
+
+    if (kind === "message") {
+        return [el];
+    }
+
+    return [...el.querySelectorAll(kind === "note" ? "rect" : "line")];
+}
+
+function addBadge(anchor, change, dx, dy) {
+    const symbol = BADGES[change];
+    if (!symbol || !anchor) {
+        return;
+    }
+
+    const box = anchor.getBBox();
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", `merdiff-badge merdiff-badge-${change}`);
+    g.setAttribute("transform", `translate(${box.x + dx}, ${box.y + dy})`);
+    const rect = document.createElementNS(SVG_NS, "rect");
+    Object.entries({ x: 0, y: 0, width: 16, height: 16, rx: 3 }).forEach(([k, v]) => rect.setAttribute(k, v));
+    const text = document.createElementNS(SVG_NS, "text");
+    Object.entries({ x: 8, y: 12.5, "text-anchor": "middle" }).forEach(([k, v]) => text.setAttribute(k, v));
+    text.textContent = symbol;
+    g.append(rect, text);
+    anchor.parentNode.appendChild(g);
+}
+
+/**
+ * Highlights changed sequence diagram elements in a rendered viewport.
+ * @param {Array<{kind: string, id: string|null, index: number|null, change: string}>} marks
+ * @returns {number} how many marks were found and applied.
+ */
+export function markSequence(viewport, marks) {
+    const svg = stageOf(viewport).querySelector("svg");
+    if (!svg || !marks?.length) {
+        return 0;
+    }
+
+    const messages = [...svg.querySelectorAll('[data-et="message"]')];
+    const messageTexts = [...svg.querySelectorAll(".messageText")];
+    let applied = 0;
+
+    for (const mark of marks) {
+        const shapes = sequenceShapes(svg, mark.kind, mark.id, mark.index, mark.change);
+        if (shapes.length === 0) {
+            continue;
+        }
+
+        applied++;
+        shapes.forEach(s => s.classList.add("merdiff-mark", `merdiff-${mark.change}`));
+
+        if (mark.kind === "message") {
+            // Message texts aren't tagged, but are drawn in the same order as message lines.
+            if (messages.length === messageTexts.length) {
+                messageTexts[messages.indexOf(shapes[0])]?.classList.add("merdiff-text", `merdiff-text-${mark.change}`);
+            }
+
+            addBadge(shapes[0], mark.change, -6, -20);
+        } else if (mark.kind === "participant") {
+            addBadge(shapes[0], mark.change, -8, -8);
+        } else if (mark.kind === "note") {
+            addBadge(shapes[0], mark.change, -8, -8);
+        } else {
+            addBadge(shapes[0], mark.change, -20, 0);
+        }
+    }
+
+    return applied;
 }

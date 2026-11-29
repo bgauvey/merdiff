@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Side-by-side and overlay views work. Sequence diagrams come next.
+> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Flowcharts get side-by-side and overlay views; sequence diagrams get side-by-side views. Remote repositories come next.
 
 ## Why
 
@@ -27,8 +27,8 @@ MerDiff parses each version into a graph and compares the graphs, not the text. 
 
 | Diagram type | Planned for |
 | --- | --- |
-| Flowchart | v1 |
-| Sequence | v1 |
+| Flowchart | v1 (done) |
+| Sequence | v1 (done) |
 | Class, State, ER | v1.x |
 
 Diagram types that aren't supported yet are still shown side by side, without highlights, along with a text diff.
@@ -89,7 +89,7 @@ dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a reposi
 ## Tech stack
 
 - **.NET 10** with a **Blazor Web App** that uses interactive server rendering, packaged as a `dotnet tool`
-- A purpose-built **C# Mermaid parser** for flowchart and sequence diagrams
+- Purpose-built **C# Mermaid parsers** for flowchart and sequence diagrams
 - **Mermaid.js 12.4.0** (bundled in `wwwroot/lib/mermaid`, pinned; see its README) for rendering only, called through JS interop
 - **LibGit2Sharp 0.32** for local Git history (read only)
 - **xUnit** for tests
