@@ -5,7 +5,7 @@
 # Publishing uses nuget.org trusted publishing: no API key is stored anywhere. GitHub's OIDC token
 # for this run is exchanged for a NuGet API key that lasts one hour. It needs a trusted publishing
 # policy on nuget.org (owner bgauvey) for repository bgauvey/merdiff, workflow file "release.yml",
-# no environment, covering the package ID "MerDiff". See doc/releasing.md.
+# environment "nuget", covering the package ID "MerDiff". See doc/releasing.md.
 name: Release
 
 on:
@@ -79,9 +79,10 @@ jobs:
     name: Publish to nuget.org
     needs: build
     runs-on: ubuntu-latest
-    # The nuget.org policy names no environment, so this job doesn't use one. To require approval
-    # before each publish, create a GitHub environment (for example "nuget") with required
-    # reviewers, add `environment: nuget` here, and set the same Environment on the nuget.org policy.
+    # Runs in the GitHub "nuget" environment: its protection rules (such as required reviewers)
+    # apply before anything is pushed. The nuget.org trusted publishing policy's Environment must
+    # also be "nuget", or nuget.org won't issue the API key.
+    environment: nuget
     permissions:
       id-token: write # lets NuGet/login exchange GitHub's OIDC token for a short-lived API key
     steps:

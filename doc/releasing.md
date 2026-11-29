@@ -22,28 +22,28 @@ The release workflow publishes with NuGet **trusted publishing**:
 - `dotnet nuget push` uses that key.
 - No long-lived API key or secret is stored in GitHub.
 
-There is no GitHub setup to do: no secrets and no environment. The only setup is the trusted publishing policy on nuget.org, signed in as `bgauvey`:
+Two pieces of setup are needed. They must name the same environment.
 
-| Field | Value |
-| --- | --- |
-| Package owner | `bgauvey` |
-| Repository owner | `bgauvey` |
-| Repository | `merdiff` |
-| Workflow file | `release.yml` (the file name only, not the path) |
-| Environment | *(empty)* |
-| Packages | must include the package ID **`MerDiff`** |
+1. **On GitHub:** an environment named `nuget`, under **Settings → Environments**. The publish job runs in it, so its protection rules apply before anything is pushed. Suggested rules:
+   - Add yourself as a **required reviewer**, so each release waits for your approval.
+   - Under **Deployment branches and tags**, limit the environment to tags matching `v*`.
 
-For the package pattern, use `MerDiff`, or `MerDiff*` to also cover future `MerDiff.*` packages. A pattern of `merdiff.*` does **not** match `MerDiff` itself, because it needs a dot after the name, and nuget.org would reject the push.
+   No secrets are needed.
 
-### Optional: approve each release
+2. **On nuget.org:** a trusted publishing policy, created while signed in as `bgauvey`:
 
-To have each publish wait for your approval:
+   | Field | Value |
+   | --- | --- |
+   | Package owner | `bgauvey` |
+   | Repository owner | `bgauvey` |
+   | Repository | `merdiff` |
+   | Workflow file | `release.yml` (the file name only, not the path) |
+   | Environment | `nuget` |
+   | Packages | must include the package ID **`MerDiff`** |
 
-1. On GitHub, create an environment under **Settings → Environments** (for example `nuget`) with yourself as a required reviewer.
-2. Add `environment: nuget` to the `publish` job in `release.yml`.
-3. Set the same name in the nuget.org policy's **Environment** field.
+   For the package pattern, use `MerDiff`, or `MerDiff*` to also cover future `MerDiff.*` packages. A pattern of `merdiff.*` does **not** match `MerDiff` itself, because it needs a dot after the name, and nuget.org would reject the push.
 
-The workflow and the policy must agree. When the policy names an environment, only jobs in that environment can publish.
+If the policy's Environment is empty or different, nuget.org won't issue the API key, and the **Get a short-lived NuGet API key** step fails.
 
 ## Cutting a release
 
@@ -58,7 +58,7 @@ The workflow and the policy must agree. When the policy names an environment, on
 
    A tag with a suffix, such as `v0.2.0-beta.1`, is published as a NuGet prerelease and marked as a prerelease on GitHub.
 
-4. If you've set up an approval environment, approve the **Publish to nuget.org** job in the workflow run.
+4. If the `nuget` environment has required reviewers, approve the **Publish to nuget.org** job in the workflow run.
 
 nuget.org can take a few minutes to index a new version. After that, anyone can install it with `dotnet tool install --global MerDiff`.
 
