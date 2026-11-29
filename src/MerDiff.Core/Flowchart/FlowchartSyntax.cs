@@ -40,16 +40,16 @@ internal static partial class FlowchartSyntax
     [GeneratedRegex(@"\G[\p{L}\p{N}_-]+")]
     public static partial Regex ClassName();
 
-    /// <summary>A solid link with inline text: <c>-- text --&gt;</c>.</summary>
-    [GeneratedRegex(@"\G(?<l><)?--\s+(?<text>.+?)\s*(?<close>-{2,}[>ox]|-{3,})")]
+    /// <summary>A solid link with inline text: <c>-- text --&gt;</c>, optionally with a head before the text.</summary>
+    [GeneratedRegex(@"\G(?<l>[<ox])?--\s+(?<text>.+?)\s*(?<close>-{2,}[>ox]|-{3,})")]
     public static partial Regex SolidTextLink();
 
-    /// <summary>A dotted link with inline text: <c>-. text .-&gt;</c>.</summary>
-    [GeneratedRegex(@"\G(?<l><)?-\.\s+(?<text>.+?)\s*\.+-(?<r>[>ox])?")]
+    /// <summary>A dotted link with inline text: <c>-. text .-&gt;</c>, optionally with a head before the text.</summary>
+    [GeneratedRegex(@"\G(?<l>[<ox])?-\.\s+(?<text>.+?)\s*\.+-(?<r>[>ox])?")]
     public static partial Regex DottedTextLink();
 
-    /// <summary>A thick link with inline text: <c>== text ==&gt;</c>.</summary>
-    [GeneratedRegex(@"\G(?<l><)?==\s+(?<text>.+?)\s*(?<close>={2,}[>ox]|={3,})")]
+    /// <summary>A thick link with inline text: <c>== text ==&gt;</c>, optionally with a head before the text.</summary>
+    [GeneratedRegex(@"\G(?<l>[<ox])?==\s+(?<text>.+?)\s*(?<close>={2,}[>ox]|={3,})")]
     public static partial Regex ThickTextLink();
 
     /// <summary>A link without inline text, with optional heads at either end.</summary>
@@ -88,9 +88,14 @@ internal static partial class FlowchartSyntax
         _ => ArrowHead.None,
     };
 
-    /// <summary>Reads the optional left head (group <c>l</c>) of a link match.</summary>
-    /// <param name="m">A successful link match.</param>
-    /// <returns>The start head, or <see cref="ArrowHead.None"/>.</returns>
-    public static ArrowHead StartHead(Match m) =>
-        m.Groups["l"].Success ? Head(m.Groups["l"].Value[0]) : ArrowHead.None;
+    /// <summary>
+    /// Mermaid's rule for start heads: a leading head character only draws a start head when it
+    /// pairs with the trailing one (<c>&lt;</c> with <c>&gt;</c>, <c>o</c> with <c>o</c>, <c>x</c> with
+    /// <c>x</c>). In any other case Mermaid ignores it.
+    /// </summary>
+    /// <param name="left">The leading head character, or null.</param>
+    /// <param name="right">The trailing head character, or null.</param>
+    /// <returns>The start head, or <see cref="ArrowHead.None"/> when the characters don't pair.</returns>
+    public static ArrowHead PairedStartHead(char? left, char? right) =>
+        (left, right) is ('<', '>') or ('o', 'o') or ('x', 'x') ? Head(right!.Value) : ArrowHead.None;
 }

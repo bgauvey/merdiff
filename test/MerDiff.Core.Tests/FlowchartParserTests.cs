@@ -71,7 +71,18 @@ public class FlowchartParserTests
     [InlineData("A <--> B", LineStyle.Solid, ArrowHead.Arrow, ArrowHead.Arrow)]
     [InlineData("A o--o B", LineStyle.Solid, ArrowHead.Circle, ArrowHead.Circle)]
     [InlineData("A x--x B", LineStyle.Solid, ArrowHead.Cross, ArrowHead.Cross)]
+    [InlineData("A <==> B", LineStyle.Thick, ArrowHead.Arrow, ArrowHead.Arrow)]
+    [InlineData("A <-.-> B", LineStyle.Dotted, ArrowHead.Arrow, ArrowHead.Arrow)]
     [InlineData("A-->B", LineStyle.Solid, ArrowHead.None, ArrowHead.Arrow)]
+    // A leading head character that doesn't pair with the trailing one is ignored, as in Mermaid.
+    [InlineData("A <--- B", LineStyle.Solid, ArrowHead.None, ArrowHead.None)]
+    [InlineData("A o--- B", LineStyle.Solid, ArrowHead.None, ArrowHead.None)]
+    [InlineData("A x--- B", LineStyle.Solid, ArrowHead.None, ArrowHead.None)]
+    [InlineData("A <=== B", LineStyle.Thick, ArrowHead.None, ArrowHead.None)]
+    [InlineData("A <-.- B", LineStyle.Dotted, ArrowHead.None, ArrowHead.None)]
+    [InlineData("A o--> B", LineStyle.Solid, ArrowHead.None, ArrowHead.Arrow)]
+    [InlineData("A <--x B", LineStyle.Solid, ArrowHead.None, ArrowHead.Cross)]
+    [InlineData("A x--o B", LineStyle.Solid, ArrowHead.None, ArrowHead.Circle)]
     public void Parses_link_styles(string statement, LineStyle line, ArrowHead start, ArrowHead end)
     {
         var edge = Assert.Single(Parse(statement).Edges);
@@ -101,6 +112,35 @@ public class FlowchartParserTests
         var edge = Assert.Single(Parse(statement).Edges);
         Assert.Equal(line, edge.Line);
         Assert.NotEmpty(edge.Label);
+    }
+
+    [Theory]
+    [InlineData("A <-- both --> B", LineStyle.Solid, ArrowHead.Arrow)]
+    [InlineData("A o-- both --o B", LineStyle.Solid, ArrowHead.Circle)]
+    [InlineData("A x-- both --x B", LineStyle.Solid, ArrowHead.Cross)]
+    [InlineData("A <-. both .-> B", LineStyle.Dotted, ArrowHead.Arrow)]
+    [InlineData("A x== both ==x B", LineStyle.Thick, ArrowHead.Cross)]
+    public void Inline_labels_with_paired_heads_at_both_ends(string statement, LineStyle line, ArrowHead head)
+    {
+        var edge = Assert.Single(Parse(statement).Edges);
+        Assert.Equal(line, edge.Line);
+        Assert.Equal((head, head), (edge.StartHead, edge.EndHead));
+        Assert.Equal("both", edge.Label);
+    }
+
+    [Theory]
+    [InlineData("A <-- B", "head only on the left")]
+    [InlineData("A o-- B", "head only on the left")]
+    [InlineData("A x-- B", "head only on the left")]
+    [InlineData("A <== B", "head only on the left")]
+    [InlineData("A o-- text --> B", "doesn't pair")]
+    [InlineData("A <-- text --- B", "doesn't pair")]
+    [InlineData("A x== text ==> B", "doesn't pair")]
+    public void Links_Mermaid_cannot_render_are_rejected(string statement, string fragment)
+    {
+        var ex = Assert.Throws<MermaidSyntaxException>(() => Parse(statement));
+        Assert.Contains(fragment, ex.Reason);
+        Assert.Equal(3, ex.Column); // points at the start of the link
     }
 
     [Fact]

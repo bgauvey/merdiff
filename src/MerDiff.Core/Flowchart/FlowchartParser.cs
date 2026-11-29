@@ -9,7 +9,9 @@ namespace MerDiff.Core.Flowchart;
 /// comments/directives (ignored); statements split by newlines or <c>;</c>; node shapes
 /// (<c>[ ] ( ) ([ ]) [[ ]] [( )] (( )) ((( ))) &gt; ] { } {{ }} [/ /] [\ \] [/ \] [\ /]</c>), quoted
 /// and markdown-string labels; chains (<c>A --&gt; B --&gt; C</c>) and <c>&amp;</c> groups; solid, dotted,
-/// thick and invisible links with arrow, circle and cross heads at either end; link labels as
+/// thick and invisible links with an arrow, circle or cross head at the end, or matching heads at
+/// both ends (<c>&lt;--&gt;</c>, <c>o--o</c>, <c>x--x</c>); as in Mermaid, an unpaired leading head
+/// character is ignored (<c>A &lt;--- B</c> has no heads); link labels as
 /// <c>|text|</c> or inline (<c>-- text --&gt;</c>, <c>-. text .-&gt;</c>, <c>== text ==&gt;</c>); nested
 /// subgraphs with titles and <c>direction</c>; <c>classDef</c>, <c>class</c>, <c>:::</c>, <c>style</c>,
 /// <c>linkStyle</c>, <c>click</c>, <c>accTitle</c>, single-line <c>accDescr</c>.

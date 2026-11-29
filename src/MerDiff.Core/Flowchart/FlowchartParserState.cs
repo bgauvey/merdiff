@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MerDiff.Core.Text;
 using static MerDiff.Core.Flowchart.FlowchartSyntax;
 
@@ -488,28 +489,25 @@ internal sealed class FlowchartParserState
 
     private static LinkSpec ParseLink(StatementScanner sc)
     {
+        var start = sc.Pos;
         var m = sc.Match(SolidTextLink());
         if (m.Success)
         {
-            var close = m.Groups["close"].Value;
-            return new LinkSpec(LineStyle.Solid, StartHead(m), Head(close[^1]), TextNormalizer.Label(m.Groups["text"].Value));
+            return TextLink(sc, m, start, LineStyle.Solid, HeadChar(m.Groups["close"].Value[^1]));
         }
 
         m = sc.Match(DottedTextLink());
         if (m.Success)
         {
-            var end = m.Groups["r"].Success ? Head(m.Groups["r"].Value[0]) : ArrowHead.None;
-            return new LinkSpec(LineStyle.Dotted, StartHead(m), end, TextNormalizer.Label(m.Groups["text"].Value));
+            return TextLink(sc, m, start, LineStyle.Dotted, m.Groups["r"].Success ? m.Groups["r"].Value[0] : null);
         }
 
         m = sc.Match(ThickTextLink());
         if (m.Success)
         {
-            var close = m.Groups["close"].Value;
-            return new LinkSpec(LineStyle.Thick, StartHead(m), Head(close[^1]), TextNormalizer.Label(m.Groups["text"].Value));
+            return TextLink(sc, m, start, LineStyle.Thick, HeadChar(m.Groups["close"].Value[^1]));
         }
 
-        var start = sc.Pos;
         m = sc.Match(PlainLink());
         if (!m.Success)
         {
@@ -539,19 +537,23 @@ internal sealed class FlowchartParserState
             line = m.Groups["solid"].Success ? LineStyle.Solid : LineStyle.Thick;
             if (!hasRight && body.Length < 3)
             {
+                // Mermaid reads a two-character body with no closing head (e.g. '<--') as the
+                // start of an inline label ('<-- text -->'), so on its own it never renders.
                 sc.Pos = start;
-                throw sc.Error($"incomplete link '{m.Value}'");
+                throw sc.Error(hasLeft
+                    ? $"'{m.Value}' has a head only on the left, which Mermaid can't render; " +
+                      "use a head at both ends (such as '<-->') or swap the nodes and use '-->'"
+                    : $"incomplete link '{m.Value}'");
             }
         }
 
-        if (hasLeft && !hasRight)
-        {
-            sc.Pos = start;
-            throw sc.Error($"link '{m.Value}' has a head on the left but not on the right");
-        }
-
-        var startHead = hasLeft ? Head(m.Groups["l"].Value[0]) : ArrowHead.None;
-        var endHead = hasRight ? Head(m.Groups["r"].Value[0]) : ArrowHead.None;
+        // Like Mermaid, the end head comes from the trailing character, and a leading head
+        // character only draws a start head when it pairs with it ('<…>', 'o…o', 'x…x').
+        // Otherwise it's ignored: 'A <--- B' has no heads and 'A o--> B' has only an end arrow.
+        char? left = hasLeft ? m.Groups["l"].Value[0] : null;
+        char? right = hasRight ? m.Groups["r"].Value[0] : null;
+        var startHead = PairedStartHead(left, right);
+        var endHead = right is { } r ? Head(r) : ArrowHead.None;
 
         var label = "";
         var save = sc.Pos;
@@ -574,6 +576,29 @@ internal sealed class FlowchartParserState
 
         return new LinkSpec(line, startHead, endHead, label);
     }
+
+    /// <summary>
+    /// Builds an inline-label link (<c>-- text --&gt;</c>). Mermaid is stricter here than for plain
+    /// links: a head before the label must pair with the closing head, or the link is invalid.
+    /// </summary>
+    private static LinkSpec TextLink(StatementScanner sc, Match m, int start, LineStyle line, char? right)
+    {
+        char? left = m.Groups["l"].Success ? m.Groups["l"].Value[0] : null;
+        var startHead = PairedStartHead(left, right);
+        if (left is not null && startHead == ArrowHead.None)
+        {
+            sc.Pos = start;
+            throw sc.Error(
+                $"the head '{left}' before the link label doesn't pair with the closing head, which Mermaid rejects; " +
+                "use matching heads such as '<-- text -->', 'o-- text --o' or 'x-- text --x'");
+        }
+
+        var endHead = right is { } r ? Head(r) : ArrowHead.None;
+        return new LinkSpec(line, startHead, endHead, TextNormalizer.Label(m.Groups["text"].Value));
+    }
+
+    /// <summary>Returns the head character, or null for a closing line character (<c>-</c> or <c>=</c>).</summary>
+    private static char? HeadChar(char c) => c is '>' or 'o' or 'x' ? c : null;
 
     private void Finish()
     {
