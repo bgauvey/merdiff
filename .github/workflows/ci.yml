@@ -1,0 +1,78 @@
+# Builds and tests every push and pull request on Windows, macOS and Linux, then packs the
+# dotnet tool and smoke-tests it as installed. The package is kept as a build artifact.
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MerDiff.slnx
+
+      - name: Build
+        run: dotnet build MerDiff.slnx -c Release --no-restore -p:ContinuousIntegrationBuild=true
+
+      - name: Test
+        run: dotnet test MerDiff.slnx -c Release --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults
+
+  package:
+    name: Pack and smoke-test the tool
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pack
+        run: >-
+          dotnet pack src/MerDiff.Web -c Release -o artifacts
+          -p:VersionSuffix=ci.${{ github.run_number }}
+          -p:ContinuousIntegrationBuild=true
+
+      - name: Smoke-test the installed tool
+        run: bash build/smoke-test.sh artifacts "$GITHUB_WORKSPACE"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: merdiff-package
+          path: artifacts/*.nupkg
+          if-no-files-found: error

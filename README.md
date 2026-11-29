@@ -79,7 +79,7 @@ flowchart LR
 
 MerDiff is a .NET tool. It needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) or newer.
 
-Until it's published on NuGet, build the package and install it from the `artifacts` folder:
+Once a release is published: `dotnet tool install --global MerDiff`. Until then, or to try a local build, pack it and install it from the `artifacts` folder:
 
 ```sh
 dotnet pack src/MerDiff.Web -c Release -o artifacts
@@ -139,6 +139,7 @@ dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a reposi
 
 - [Project charter](doc/charter.md)
 - [v1 design decisions](doc/design-decisions.md)
+- [Releasing](doc/releasing.md): CI, the release workflow, and the one-time nuget.org setup
 
 ## License
 

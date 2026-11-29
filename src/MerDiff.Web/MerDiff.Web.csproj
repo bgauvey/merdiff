@@ -18,7 +18,8 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>merdiff</ToolCommandName>
     <PackageId>MerDiff</PackageId>
-    <Version>0.1.0</Version>
+    <!-- Releases set the full version from the git tag; CI builds add a -ci.N suffix. -->
+    <VersionPrefix>0.1.0</VersionPrefix>
     <Authors>Bill Gauvey</Authors>
     <Title>MerDiff</Title>
     <Description>A visual diff for Mermaid diagrams. Compares two versions of a flowchart or sequence diagram from files, a local Git repository, or GitHub and Azure DevOps, and highlights what was added, removed and changed right on the diagram. Runs locally in your browser and only ever reads.</Description>

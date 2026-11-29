@@ -1,0 +1,11 @@
+# Normalize line endings in the repository; check text out natively.
+* text=auto
+
+# Keep diagram fixtures and shell scripts LF on every OS (fixtures are compared, scripts run in bash).
+test/fixtures/** text eol=lf
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.ico binary
+*.nupkg binary

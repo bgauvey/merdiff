@@ -56,7 +56,10 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.Configure<MerDiffOptions>(builder.Configuration.GetSection(MerDiffOptions.SectionName));
 builder.Services.AddScoped<MermaidInterop>();
-builder.Services.AddSingleton(_ => new RecentRepositoryStore(RecentRepositoryStore.DefaultFilePath));
+builder.Services.AddSingleton(_ => new RecentRepositoryStore(
+    builder.Configuration[$"{MerDiffOptions.SectionName}:{nameof(MerDiffOptions.RecentRepositoriesFile)}"] is { Length: > 0 } recentFile
+        ? recentFile
+        : RecentRepositoryStore.DefaultFilePath));
 builder.Services.AddHttpClient(RemoteSourceFactory.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<RemoteSourceFactory>();
 builder.Services.AddScoped<RemoteCredentials>();

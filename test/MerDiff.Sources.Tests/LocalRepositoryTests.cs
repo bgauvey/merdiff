@@ -297,7 +297,17 @@ public sealed class LocalRepositoryTests : IDisposable
         File.WriteAllText(outside, FlowV1);
         try
         {
-            File.CreateSymbolicLink(Path.Combine(_git.Root, "link.mmd"), outside);
+            try
+            {
+                File.CreateSymbolicLink(Path.Combine(_git.Root, "link.mmd"), outside);
+            }
+            catch (Exception linkError) when (linkError is UnauthorizedAccessException or IOException)
+            {
+                // Windows needs Developer Mode or admin rights to create symbolic links; without
+                // them there's no link to test, and none could exist in such a working copy either.
+                return;
+            }
+
             using var repo = Open();
 
             var ex = await Assert.ThrowsAsync<LocalRepositoryException>(() => repo.LoadDocumentAsync(Revision.WorkingCopy, "link.mmd"));
