@@ -137,7 +137,7 @@ dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a reposi
 
 - [Project charter](doc/charter.md)
 - [v1 design decisions](doc/design-decisions.md)
-- [Releasing](doc/releasing.md): CI, the release workflow, and the one-time nuget.org setup
+- [Releasing](doc/releasing.md): CI, automatic releases from `master` when the version changes, and the one-time nuget.org setup
 
 ## License
 

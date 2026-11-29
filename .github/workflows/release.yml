@@ -1,6 +1,11 @@
-# Publishes MerDiff to nuget.org when a version tag (v1.2.3, or v1.2.3-beta.1) is pushed:
-# build, test, pack with the tag's version, smoke-test the installed tool, push to NuGet with
-# trusted publishing, then create a GitHub release with the package attached.
+# Publishes MerDiff to nuget.org from master, but only when the version in the project changes.
+#
+# On every push to master, the "check" job reads <VersionPrefix> (and an optional <VersionSuffix>)
+# from src/MerDiff.Web/MerDiff.Web.csproj and asks nuget.org whether that version already exists.
+#   - Already published: nothing else runs. Ordinary commits are just built and tested by CI.
+#   - New version: build, test, pack with that version, smoke-test the installed tool, push it to
+#     nuget.org, then tag the commit v<version> and create a GitHub release with the package.
+# So releasing means raising <VersionPrefix> and merging to master.
 #
 # Publishing uses nuget.org trusted publishing: no API key is stored anywhere. GitHub's OIDC token
 # for this run is exchanged for a NuGet API key that lasts one hour. It needs a trusted publishing
@@ -10,13 +15,15 @@ name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+    branches: [master]
+  workflow_dispatch: # re-run the check by hand, for example after fixing the nuget.org policy
 
 permissions:
   contents: read
 
+# One release run at a time, never cancelled part-way through a publish.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 env:
@@ -24,27 +31,53 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  build:
-    name: Build, test and pack
+  check:
+    name: Check for a new version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Read the version from the tag
+      - name: Read the version and look it up on nuget.org
         id: version
         run: |
-          tag="$GITHUB_REF_NAME"
-          version="${tag#v}"
+          project=src/MerDiff.Web/MerDiff.Web.csproj
+          prefix=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' "$project" | head -n 1)
+          suffix=$(sed -n 's:.*<VersionSuffix>\(.*\)</VersionSuffix>.*:\1:p' "$project" | head -n 1)
+          version="$prefix${suffix:+-$suffix}"
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag '$tag' isn't a version tag like v1.2.3 or v1.2.3-beta.1."
+            echo "::error file=$project::'$version' isn't a valid version. Set <VersionPrefix> to something like 1.2.3."
             exit 1
           fi
+
+          # nuget.org lists every published version (in lower case) of a package here; 404 means none yet.
+          lower=$(echo "$version" | tr '[:upper:]' '[:lower:]')
+          status=$(curl -s -o versions.json -w '%{http_code}' https://api.nuget.org/v3-flatcontainer/merdiff/index.json)
+          if [[ "$status" == 200 ]] && jq -e --arg v "$lower" '.versions | index($v)' versions.json > /dev/null; then
+            publish=false
+            echo "MerDiff $version is already on nuget.org; nothing to release. Raise <VersionPrefix> to publish a new version." >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$status" == 200 || "$status" == 404 ]]; then
+            publish=true
+            echo "MerDiff $version isn't on nuget.org yet; releasing it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Couldn't check nuget.org for existing versions (HTTP $status)."
+            exit 1
+          fi
+
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
-          echo "Releasing MerDiff $version"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          if [[ -n "$suffix" ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+
+  build:
+    name: Build, test and pack
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -62,7 +95,7 @@ jobs:
       - name: Pack
         run: >-
           dotnet pack src/MerDiff.Web -c Release -o artifacts
-          -p:Version=${{ steps.version.outputs.version }}
+          -p:Version=${{ needs.check.outputs.version }}
           -p:ContinuousIntegrationBuild=true
 
       - name: Smoke-test the installed tool
@@ -77,11 +110,12 @@ jobs:
 
   publish:
     name: Publish to nuget.org
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     # Runs in the GitHub "nuget" environment: its protection rules (such as required reviewers)
-    # apply before anything is pushed. The nuget.org trusted publishing policy's Environment must
-    # also be "nuget", or nuget.org won't issue the API key.
+    # apply before anything is pushed. Its deployment rules must allow the master branch. The
+    # nuget.org trusted publishing policy's Environment must also be "nuget", or nuget.org won't
+    # issue the API key.
     environment: nuget
     permissions:
       id-token: write # lets NuGet/login exchange GitHub's OIDC token for a short-lived API key
@@ -110,8 +144,8 @@ jobs:
           --skip-duplicate
 
   github-release:
-    name: Create the GitHub release
-    needs: [build, publish]
+    name: Tag and create the GitHub release
+    needs: [check, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -122,13 +156,18 @@ jobs:
           name: merdiff-package
           path: artifacts
 
-      - name: Create release
+      - name: Create the v<version> tag and release on this commit
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
-          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
         run: |
-          flags=(--title "MerDiff $VERSION" --generate-notes --verify-tag)
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists (this is a re-run); leaving it as it is."
+            exit 0
+          fi
+          flags=(--target "$GITHUB_SHA" --title "MerDiff $VERSION" --generate-notes)
           if [[ "$PRERELEASE" == "true" ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg "${flags[@]}"
+          gh release create "$tag" artifacts/*.nupkg "${flags[@]}"
