@@ -1,7 +1,7 @@
 @* Explains the highlight styles. Each change kind has a colour, a badge and a line pattern, so colour is never the only signal. *@
 <ul class="legend" aria-label="Legend">
-    <li><span class="swatch added">+</span> Added <small>(new side)</small></li>
-    <li><span class="swatch removed">−</span> Removed <small>(old side, dashed)</small></li>
+    <li><span class="swatch added">+</span> Added @if (!Overlay) { <small>(new side)</small> }</li>
+    <li><span class="swatch removed @(Overlay ? "ghost" : null)">−</span> Removed <small>@(Overlay ? "(faded ghost, dashed)" : "(old side, dashed)")</small></li>
     <li><span class="swatch modified">~</span> Modified <small>(dash-dot)</small></li>
     <li><span class="swatch renamed">→</span> Renamed</li>
     <li><span class="swatch styling"></span> Styling only <small>(dotted)</small></li>

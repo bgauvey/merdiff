@@ -5,12 +5,13 @@ using Microsoft.AspNetCore.Components;
 namespace MerDiff.Web.Components.Compare;
 
 /// <summary>
-/// Shows a comparison result. A semantic diff gets the highlighted side-by-side view with the
-/// change list beside it; a fallback gets a banner, both diagrams drawn as they are, and a text diff.
+/// Shows a comparison result. A semantic diff gets the highlighted diagrams (side by side or
+/// overlay) with the change list beside them; a fallback gets a banner, both diagrams drawn as they
+/// are, and a text diff.
 /// </summary>
 public partial class CompareResultView
 {
-    private SideBySideView? _view;
+    private DiffViewer? _view;
 
     /// <summary>The comparison result.</summary>
     [Parameter, EditorRequired]

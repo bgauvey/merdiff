@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Overlay view comes next.
+> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Side-by-side and overlay views work. Sequence diagrams come next.
 
 ## Why
 

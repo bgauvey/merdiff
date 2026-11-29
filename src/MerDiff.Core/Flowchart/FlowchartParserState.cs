@@ -167,7 +167,9 @@ internal sealed class FlowchartParserState
                     throw new MermaidSyntaxException("'end' without a matching 'subgraph'", line, column);
                 }
 
-                _closed.Add(_open.Pop());
+                var closing = _open.Pop();
+                closing.Subgraph.EndLine = line;
+                _closed.Add(closing);
                 return;
             case "direction":
                 if (rest is not ("TB" or "TD" or "BT" or "LR" or "RL"))

@@ -21,6 +21,10 @@ public partial class MermaidView
     [Parameter, EditorRequired]
     public string Source { get; set; } = "";
 
+    /// <summary>True for a taller viewport, used when one diagram fills the width.</summary>
+    [Parameter]
+    public bool Tall { get; set; }
+
     /// <summary>Raised after each render, with Mermaid's error message or null on success.</summary>
     [Parameter]
     public EventCallback<string?> Rendered { get; set; }

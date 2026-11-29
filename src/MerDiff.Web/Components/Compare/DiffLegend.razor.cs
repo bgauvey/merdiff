@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components;
+
 namespace MerDiff.Web.Components.Compare;
 
 /// <summary>
@@ -6,4 +8,7 @@ namespace MerDiff.Web.Components.Compare;
 /// </summary>
 public partial class DiffLegend
 {
+    /// <summary>True when describing the overlay, where removed elements are faded ghosts.</summary>
+    [Parameter]
+    public bool Overlay { get; set; }
 }

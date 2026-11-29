@@ -98,4 +98,55 @@ internal static partial class FlowchartSyntax
     /// <returns>The start head, or <see cref="ArrowHead.None"/> when the characters don't pair.</returns>
     public static ArrowHead PairedStartHead(char? left, char? right) =>
         (left, right) is ('<', '>') or ('o', 'o') or ('x', 'x') ? Head(right!.Value) : ArrowHead.None;
+
+    private static readonly IReadOnlyDictionary<NodeShape, (string Open, string Close)> ShapeDelimiters =
+        Shapes.SelectMany(s => s.Closes.Select(c => (c.Shape, s.Open, c.Close)))
+            .ToDictionary(x => x.Shape, x => (x.Open, x.Close));
+
+    /// <summary>Writes a node declaration such as <c>A["Label"]</c> or <c>A{"Label"}</c>.</summary>
+    /// <param name="id">The node ID.</param>
+    /// <param name="shape">The node shape.</param>
+    /// <param name="label">The label text; double quotes are escaped as <c>#quot;</c>.</param>
+    /// <returns>The declaration.</returns>
+    public static string DeclareNode(string id, NodeShape shape, string label)
+    {
+        var (open, close) = ShapeDelimiters[shape];
+        return $"{id}{open}{Quote(label)}{close}";
+    }
+
+    /// <summary>Writes an edge statement such as <c>A -.->|"label"| B</c>.</summary>
+    /// <param name="source">The source node or subgraph ID.</param>
+    /// <param name="target">The target node or subgraph ID.</param>
+    /// <param name="edge">The edge whose line style, heads and label to write.</param>
+    /// <returns>The statement.</returns>
+    public static string EdgeStatement(string source, string target, FlowEdge edge)
+    {
+        var end = HeadChar(edge.EndHead, atStart: false);
+        var link = edge.Line switch
+        {
+            LineStyle.Invisible => "~~~",
+            LineStyle.Dotted => "-.-" + end,
+            LineStyle.Thick => end.Length > 0 ? "==" + end : "===",
+            _ => end.Length > 0 ? "--" + end : "---",
+        };
+
+        // Mermaid only draws a start head when it pairs with the end head (see PairedStartHead).
+        if (edge.Line != LineStyle.Invisible && edge.StartHead != ArrowHead.None && edge.StartHead == edge.EndHead)
+        {
+            link = HeadChar(edge.StartHead, atStart: true) + link;
+        }
+
+        var label = edge.Label.Length > 0 && edge.Line != LineStyle.Invisible ? $"|{Quote(edge.Label)}|" : "";
+        return $"{source} {link}{label} {target}";
+    }
+
+    private static string Quote(string text) => $"\"{text.Replace("\"", "#quot;", StringComparison.Ordinal)}\"";
+
+    private static string HeadChar(ArrowHead head, bool atStart) => head switch
+    {
+        ArrowHead.Arrow => atStart ? "<" : ">",
+        ArrowHead.Circle => "o",
+        ArrowHead.Cross => "x",
+        _ => "",
+    };
 }

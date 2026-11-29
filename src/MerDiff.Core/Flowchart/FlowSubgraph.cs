@@ -23,4 +23,7 @@ public sealed class FlowSubgraph
 
     /// <summary>1-based line of the <c>subgraph</c> statement.</summary>
     public int Line { get; init; }
+
+    /// <summary>1-based line of the subgraph's closing <c>end</c> statement.</summary>
+    public int EndLine { get; internal set; }
 }

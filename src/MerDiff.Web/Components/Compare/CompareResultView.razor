@@ -2,7 +2,7 @@
 {
     case DiffOutcome.Compared compared:
         <div class="workspace">
-            <SideBySideView @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" />
+            <DiffViewer @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" Overlay="compared.Overlay" />
             <ChangeListPanel Diff="compared.Diff" OnSelect="FocusAsync" />
         </div>
         break;
@@ -12,7 +12,7 @@
             <strong>Changes can't be highlighted.</strong> @fallback.Message
             Both versions are drawn below as they are, followed by a text diff.
         </div>
-        <SideBySideView OldSource="@OldText" NewSource="@NewText" ShowHighlightLegend="false" />
+        <DiffViewer OldSource="@OldText" NewSource="@NewText" ShowHighlightLegend="false" />
         <h2 class="h6 mt-4">Text diff</h2>
         <TextDiffView OldText="@OldText" NewText="@NewText" />
         break;

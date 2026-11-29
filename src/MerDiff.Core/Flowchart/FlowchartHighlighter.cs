@@ -36,11 +36,6 @@ public static partial class FlowchartHighlighter
     /// <summary>The comment line that separates the original source from the appended highlights.</summary>
     public const string Marker = "%% MerDiff highlights";
 
-    private static readonly IReadOnlyDictionary<NodeShape, (string Open, string Close)> ShapeSyntax =
-        FlowchartSyntax.Shapes
-            .SelectMany(s => s.Closes.Select(c => (c.Shape, s.Open, c.Close)))
-            .ToDictionary(x => x.Shape, x => (x.Open, x.Close));
-
     [GeneratedRegex(@"^[\p{L}\p{N}_](?:[\p{L}\p{N}_]|-(?=[\p{L}\p{N}_]))*$")]
     private static partial Regex PlainId();
 
@@ -74,7 +69,7 @@ public static partial class FlowchartHighlighter
                     Add(classes, cssClass, id);
                     if (BadgeFor(e.Change) is { } badge)
                     {
-                        badges.Add(Declare(node, $"{badge} {node.Label}"));
+                        badges.Add(FlowchartSyntax.DeclareNode(node.Id, node.Shape, $"{badge} {node.Label}"));
                     }
 
                     break;
@@ -123,13 +118,6 @@ public static partial class FlowchartHighlighter
         }
 
         list.Add(value);
-    }
-
-    /// <summary>Redeclares a node with a new label. A later declaration replaces the label without moving the node.</summary>
-    private static string Declare(FlowNode node, string label)
-    {
-        var (open, close) = ShapeSyntax[node.Shape];
-        return $"{node.Id}{open}\"{label.Replace("\"", "#quot;", StringComparison.Ordinal)}\"{close}";
     }
 
     private static string ClassFor(ChangeKind change) => change switch

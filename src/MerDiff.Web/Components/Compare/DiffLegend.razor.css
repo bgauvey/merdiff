@@ -37,3 +37,4 @@
 .modified { border-color: #b45309; background: #f59e0b33; color: #b45309; border-style: dashed; }
 .renamed { border-color: #1d4ed8; background: #2563eb33; color: #1d4ed8; }
 .styling { border: 2px dotted #6b7280; }
+.ghost { opacity: 0.6; background: #dc26260f; }
