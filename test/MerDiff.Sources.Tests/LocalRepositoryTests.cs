@@ -16,35 +16,19 @@ public sealed class LocalRepositoryTests : IDisposable
 
     private LocalRepository Open() => LocalRepository.Open(_git.Root);
 
-    private static string RealPath(string path)
-    {
-        var full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar);
-        var dir = new DirectoryInfo(full);
-        var parts = new Stack<string>();
-        while (dir is not null)
-        {
-            if (dir.ResolveLinkTarget(returnFinalTarget: true) is { } target)
-            {
-                return Path.Combine([target.FullName, .. parts]);
-            }
-
-            parts.Push(dir.Name);
-            dir = dir.Parent;
-        }
-
-        return full;
-    }
-
     [Fact]
     public void Opens_from_a_subfolder_and_reports_repository_facts()
     {
         _git.Write("docs/a.mmd", FlowV1);
+        _git.Write("root-marker.txt", "here");
         _git.CommitAll("first");
 
         using var repo = LocalRepository.Open(Path.Combine(_git.Root, "docs"));
 
-        // Compare real paths: on macOS the temp folder (/var) is a link to /private/var.
-        Assert.Equal(RealPath(_git.Root), RealPath(repo.Info.RootPath));
+        // RootPath must be the repository root, not the subfolder. Check it by finding a file that
+        // only exists at the root, rather than comparing path strings, which differ across OSes
+        // (macOS's /var vs /private/var link, Windows 8.3 short names such as RUNNER~1).
+        Assert.True(File.Exists(Path.Combine(repo.Info.RootPath, "root-marker.txt")), $"RootPath was '{repo.Info.RootPath}'");
         Assert.Equal(Path.GetFileName(_git.Root), repo.Info.Name);
         Assert.False(repo.Info.IsBare);
         Assert.True(repo.Info.HasCommits);
