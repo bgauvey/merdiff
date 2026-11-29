@@ -1,0 +1,113 @@
+# MerDiff
+
+**A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
+
+> **Status:** Early development. The [project charter](doc/charter.md) is awaiting approval, and the solution skeleton is in place. No diff features have been built yet.
+
+## Why
+
+Mermaid diagrams are kept in source control as text, so reviewers usually compare line diffs. That causes two problems:
+
+- **Noise.** If an edge moves to a different line or a node is reformatted, the text diff shows a change even though the diagram is the same.
+- **Hidden changes.** A real structural change is easy to miss in a long line diff.
+
+MerDiff parses each version into a graph and compares the graphs, not the text. If only line order or whitespace changed in a flowchart, it reports **zero differences**. (In sequence diagrams, message order is meaningful, so it is compared.)
+
+## Features (planned for v1)
+
+- **Three ways to load the two versions**
+  - **File System**: pick or drag in two `.mmd` or `.md` files. For Markdown files, you choose which embedded Mermaid block to compare.
+  - **Local Repo**: browse a local Git repository, pick a file, then pick two commits, branches or tags. The working copy and the staged version count as choices too. You can also list every Mermaid file that changed between two refs.
+  - **Remote Repo**: connect to a repository you already have access to (GitHub and Azure DevOps first), pick a file and two revisions, or paste a pull-request URL to compare its base and head.
+- **Semantic diff engine**: matches nodes and edges by ID and then by exact label, and marks each one as *added*, *removed*, *modified*, *renamed* or *unchanged*. Styling-only changes are reported separately.
+- **Visual diff views**: side-by-side (with synced pan and zoom) and overlay modes, a legend you can toggle, and a change list you can click to jump to any change.
+- **Export**: save the highlighted diff as SVG or PNG, and save a summary of the changes as Markdown.
+
+### Diagram support
+
+| Diagram type | Planned for |
+| --- | --- |
+| Flowchart | v1 |
+| Sequence | v1 |
+| Class, State, ER | v1.x |
+
+Diagram types that aren't supported yet are still shown side by side, without highlights, along with a text diff.
+
+## How it works
+
+All three input modes share a single comparison core. Each mode only has to fetch the two versions of the text.
+
+```mermaid
+flowchart LR
+    FS[File System] --> Core
+    LR[Local Repo<br/>via LibGit2Sharp] --> Core
+    RR[Remote Repo<br/>GitHub / Azure DevOps] --> Core
+    subgraph Core[Shared comparison core]
+        direction LR
+        P[Parse to graph] --> M[Match nodes & edges] --> C[Classify changes] --> R[Render highlighted diff]
+    end
+    Core --> UI[Web UI: side-by-side / overlay]
+    Core --> X[Export: SVG, PNG, Markdown]
+```
+
+- MerDiff runs on your own machine. You launch it as a `dotnet tool`, and it serves the UI on 127.0.0.1 only.
+- Because the server is your machine, Local Repo mode reads Git history directly. There's no separate service.
+- Remote Repo mode uses read-only connectors and the user's own credentials.
+- It works offline. Mermaid.js is bundled with the tool, and nothing is sent to a CDN or to telemetry.
+
+## Security and privacy
+
+- **Read only, everywhere.** MerDiff never commits, pushes or posts comments.
+- Remote connectors ask for read-only scopes. In v1, tokens are kept in memory for the session only, never written to disk, and never logged.
+- Content from the file system and from local repos stays on your machine.
+
+## Not in scope for v1
+
+- Editing or merging diagrams
+- Three-way diffs and merge-conflict resolution
+- Formats other than Mermaid (PlantUML, draw.io, Visio)
+- Pull-request integration such as a bot or extension (a candidate for a later phase)
+
+## Goals
+
+- In flowcharts, reordering lines or changing whitespace, with no structural change, reports zero differences.
+- A 200-node flowchart is diffed and rendered in under 2 seconds in a current browser.
+- Works in current Chromium, Firefox and Safari.
+
+## Getting started
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK version is pinned in `global.json`.
+
+```sh
+dotnet build              # build the solution
+dotnet test               # run the tests
+dotnet run --project src/MerDiff.Web   # start the web app
+```
+
+## Tech stack
+
+- **.NET 10** with a **Blazor Web App** that uses interactive server rendering, packaged as a `dotnet tool`
+- A purpose-built **C# Mermaid parser** for flowchart and sequence diagrams
+- **Mermaid.js** (bundled, pinned version) for rendering only, called through JS interop
+- **LibGit2Sharp** for local Git history
+- **xUnit** for tests
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `MerDiff.slnx` | Solution file |
+| `src/MerDiff.Core/` | Diff engine: graph model, parsers, matcher, classifier, Mermaid emitter (planned) |
+| `src/MerDiff.Sources/` | File System, local Git, GitHub and Azure DevOps connectors (planned) |
+| `src/MerDiff.Web/` | Blazor web app: UI and rendering interop |
+| `test/MerDiff.Tests/` | xUnit tests (to be split per project) |
+| `doc/` | Charter, design decisions, architecture overview, user and contributor guides |
+
+## Documentation
+
+- [Project charter](doc/charter.md)
+- [v1 design decisions](doc/design-decisions.md)
+
+## License
+
+MIT.
