@@ -11,6 +11,11 @@ Nov 28, 2026 · Agreed in a design review with the project owner. This record se
   - `path` sets the default repository for Local Repo mode.
   - A per-launch token in the URL keeps other local processes and sites out.
 - **Offline:** a pinned copy of Mermaid.js is bundled in `wwwroot`. No CDN and no telemetry. Mermaid upgrades are deliberate, and the regression fixtures re-run on every upgrade.
+- *As built:*
+  - The package ID is `MerDiff`, version 0.1.0, with `RollForward=Major`.
+  - The launch link's key is moved into an HttpOnly, `SameSite=Strict` cookie on the first visit.
+  - Requests with any other `Host` are rejected, which blocks DNS rebinding.
+  - The key is skipped in Development (`dotnet run`).
 - **Container image:** deferred to the hosted phase.
 - **Licence:** MIT.
 - **CI:** GitHub Actions builds, tests and packs the tool on every push. Tagged releases publish to NuGet.

@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Flowcharts get side-by-side and overlay views; sequence diagrams get side-by-side views. GitHub and Azure DevOps repositories and pull requests can be compared too, and results export as SVG, PNG or Markdown. Packaging as a `dotnet tool` comes next.
+> **Status:** Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Flowcharts get side-by-side and overlay views; sequence diagrams get side-by-side views. GitHub and Azure DevOps repositories and pull requests can be compared too, and results export as SVG, PNG or Markdown. It installs as a `dotnet tool`. A CI pipeline that publishes to NuGet comes next.
 
 ## Why
 
@@ -50,7 +50,7 @@ flowchart LR
     Core --> X[Export: SVG, PNG, Markdown]
 ```
 
-- MerDiff runs on your own machine. You launch it as a `dotnet tool`, and it serves the UI on 127.0.0.1 only.
+- MerDiff runs on your own machine. You launch it as a `dotnet tool` (`merdiff`), and it serves the UI on 127.0.0.1 only, behind a one-time key.
 - Because the server is your machine, Local Repo mode reads Git history directly. There's no separate service.
 - Remote Repo mode uses read-only connectors and the user's own credentials.
 - It works offline. Mermaid.js is bundled with the tool, and nothing is sent to a CDN or to telemetry.
@@ -59,7 +59,7 @@ flowchart LR
 
 - **Read only, everywhere.** MerDiff never commits, pushes or posts comments.
 - Remote connectors only send read requests, only to `api.github.com` or `dev.azure.com`. Tokens are kept in memory for the browser session only, never written to disk, and never logged. Public GitHub repositories work without a token.
-- Content from the file system and from local repos stays on your machine. The app refuses requests that don't come from this machine.
+- Content from the file system and from local repos stays on your machine. The app only listens on 127.0.0.1, refuses requests from other machines and other host names, and only answers the launch link's one-time key.
 - MerDiff remembers recently opened repository paths (paths only) in a small file in your application-data folder.
 
 ## Not in scope for v1
@@ -75,16 +75,43 @@ flowchart LR
 - A 200-node flowchart is diffed and rendered in under 2 seconds in a current browser.
 - Works in current Chromium, Firefox and Safari.
 
-## Getting started
+## Install and run
+
+MerDiff is a .NET tool. It needs the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0) or newer.
+
+Until it's published on NuGet, build the package and install it from the `artifacts` folder:
+
+```sh
+dotnet pack src/MerDiff.Web -c Release -o artifacts
+dotnet tool install --global MerDiff --add-source ./artifacts
+```
+
+Then run it:
+
+```sh
+merdiff                      # start on the Files page
+merdiff ~/source/my-repo     # open a repository in Repository mode
+merdiff --port 5050          # use a fixed port instead of a free one
+merdiff --no-browser         # just print the link
+merdiff --help
+```
+
+MerDiff listens on `127.0.0.1` only, prints a link with a one-time key, and opens it in your browser. Only that link can use it: requests without the key are refused, so other programs and websites can't use the app. Press Ctrl+C to stop it.
+
+To update or remove it: `dotnet tool update --global MerDiff --add-source ./artifacts` or `dotnet tool uninstall --global MerDiff`.
+
+## Develop
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK version is pinned in `global.json`.
 
 ```sh
 dotnet build              # build the solution
 dotnet test               # run the tests
-dotnet run --project src/MerDiff.Web   # start the web app
+dotnet run --project src/MerDiff.Web   # start on http://localhost:5073 (no key needed in Development)
 dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a repository open
 ```
+
+`tools/make-icons.py` regenerates the app and package icons from the same design as `src/MerDiff.Web/wwwroot/favicon.svg`.
 
 ## Tech stack
 

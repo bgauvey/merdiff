@@ -12,4 +12,40 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
+  <!-- Packaged as a .NET tool: install it globally with `dotnet tool install`, then run `merdiff [path]`. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>merdiff</ToolCommandName>
+    <PackageId>MerDiff</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Bill Gauvey</Authors>
+    <Title>MerDiff</Title>
+    <Description>A visual diff for Mermaid diagrams. Compares two versions of a flowchart or sequence diagram from files, a local Git repository, or GitHub and Azure DevOps, and highlights what was added, removed and changed right on the diagram. Runs locally in your browser and only ever reads.</Description>
+    <PackageTags>mermaid;diagram;diff;flowchart;sequence-diagram;git;dotnet-tool</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <!-- Run on newer .NET runtimes too, so a .NET 11 machine doesn't also need .NET 10. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="Package\icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <!-- The tool's settings ship inside tools/ with the published app; don't also pack them as content. -->
+    <Content Update="appsettings*.json" Pack="false" />
+  </ItemGroup>
+
+  <!--
+    The tool runs its published web assets from tools/. The Web SDK also packs a second copy of them,
+    plus build props, for packages meant to be referenced as Razor class libraries, which a tool
+    never is. Drop those. (_StaticWebAssetsFilesToPack is the SDK's own item from IncludeStaticWebAssetsPackItems.)
+  -->
+  <Target Name="ExcludeLibraryStaticWebAssetsFromToolPackage" AfterTargets="IncludeStaticWebAssetsPackItems">
+    <ItemGroup>
+      <Content Remove="@(_StaticWebAssetsFilesToPack)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

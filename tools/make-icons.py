@@ -3,15 +3,22 @@
 The geometry matches src/MerDiff.Web/wwwroot/favicon.svg (a 32-unit grid): keep the two in step.
 Needs Pillow. Usage:
 
-    python3 tools/make-icons.py src/MerDiff.Web/wwwroot [preview.png]
+    python3 tools/make-icons.py src/MerDiff.Web/wwwroot --package src/MerDiff.Web/Package [--preview preview.png]
 
-Writes apple-touch-icon.png (180 px) and favicon.ico (16-256 px) to the folder,
-and optionally a preview strip of the small sizes on light and dark backgrounds.
+Writes apple-touch-icon.png (180 px) and favicon.ico (16-256 px) to the web folder, the NuGet
+package icon (icon.png, 128 px) to the package folder, and optionally a preview strip of the small
+sizes on light and dark backgrounds.
 """
+import argparse
 import sys
 from PIL import Image, ImageDraw
 
-OUT = sys.argv[1]
+parser = argparse.ArgumentParser(description="Draws the MerDiff app icon.")
+parser.add_argument("web", help="the web root to write favicon.ico and apple-touch-icon.png to")
+parser.add_argument("--package", help="a folder to write the 128 px NuGet package icon (icon.png) to")
+parser.add_argument("--preview", help="a PNG file to write a legibility preview to")
+options = parser.parse_args()
+OUT = options.web
 SUPER = 4  # draw at 4x and downscale for smooth edges
 
 
@@ -66,10 +73,12 @@ def draw(size: int) -> Image.Image:
 images = {s: draw(s) for s in (16, 24, 32, 48, 64, 128, 180, 256)}
 
 images[180].save(f"{OUT}/apple-touch-icon.png")
+if options.package:
+    images[128].save(f"{options.package}/icon.png")
 images[256].save(f"{OUT}/favicon.ico", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)],
                  append_images=[images[s] for s in (16, 24, 32, 48, 64, 128)])
 
-if len(sys.argv) < 3:
+if not options.preview:
     print("ok")
     sys.exit(0)
 
@@ -82,5 +91,5 @@ for row, y0 in [(0, 6), (1, 146)]:
     for s in (16, 32, 48, 128):
         strip.alpha_composite(images[s], (x, y0))
         x += s + 12
-strip.save(sys.argv[2])
+strip.save(options.preview)
 print("ok")
