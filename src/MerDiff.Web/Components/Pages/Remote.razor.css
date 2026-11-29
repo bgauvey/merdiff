@@ -1,0 +1,73 @@
+.repo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 1rem 0;
+}
+
+.repo-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.repo-path {
+    color: #6c757d;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    word-break: break-all;
+}
+
+.mode-panel {
+    padding: 1rem 0 1.25rem;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.file-heading {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+}
+
+.revisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.revisions.wide {
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 640px) {
+    .revisions {
+        grid-template-columns: 1fr;
+    }
+}
+
+.connect,
+.pr-form {
+    max-width: 48rem;
+}
+
+.pr-form {
+    margin-bottom: 1rem;
+}
+
+.pr-summary {
+    margin-bottom: 0.75rem;
+}

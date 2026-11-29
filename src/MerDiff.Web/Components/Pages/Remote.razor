@@ -1,0 +1,121 @@
+@page "/remote"
+
+<PageTitle>Compare in a remote repository · MerDiff</PageTitle>
+
+<h1 class="h3">Compare in a remote repository</h1>
+
+@if (_source is null)
+{
+    <p class="text-muted">Paste a GitHub or Azure DevOps repository, file or pull request link. MerDiff only reads, never writes.</p>
+
+    <form class="connect" @onsubmit="ConnectAsync">
+        <label class="form-label" for="remote-url">Repository or pull request link</label>
+        <input id="remote-url" class="form-control" placeholder="https://github.com/owner/repo/pull/12" autocomplete="off" spellcheck="false"
+               @bind="_input" disabled="@_busy" />
+
+        <label class="form-label mt-3" for="remote-token">Access token <span class="text-muted">(optional for public GitHub repositories)</span></label>
+        <input id="remote-token" type="password" class="form-control font-monospace" autocomplete="off" spellcheck="false"
+               @bind="_token" disabled="@_busy" />
+        <div class="form-text">
+            <strong>GitHub:</strong> a fine-grained token with read-only <em>Contents</em>, <em>Metadata</em> and <em>Pull requests</em>.
+            <strong>Azure DevOps:</strong> a personal access token with the <em>Code (Read)</em> scope.
+            The token stays in memory for this browser session only. It is never saved or logged.
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3" disabled="@(_busy || string.IsNullOrWhiteSpace(_input))">
+            @(_busy ? "Connecting…" : "Connect")
+        </button>
+    </form>
+}
+else
+{
+    <div class="repo-bar">
+        <div class="repo-name">
+            <strong><a href="@_repository?.WebUrl" target="_blank" rel="noopener noreferrer">@_source.Location.DisplayName</a></strong>
+            <span class="text-muted">@(_source.Location.Provider == RemoteProvider.GitHub ? "GitHub" : "Azure DevOps")</span>
+            @if (_repository is not null)
+            {
+                <span class="text-muted">· default branch</span> <code>@_repository.DefaultBranch</code>
+            }
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="Disconnect">Disconnect</button>
+    </div>
+
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button type="button" role="tab" class="nav-link @(_pullRequestMode ? null : "active")" aria-selected="@(!_pullRequestMode)"
+                    disabled="@(_repository is null)" @onclick="() => SetMode(false)">One file</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button" role="tab" class="nav-link @(_pullRequestMode ? "active" : null)" aria-selected="@_pullRequestMode"
+                    @onclick="() => SetMode(true)">Pull request</button>
+        </li>
+    </ul>
+
+    <div class="mode-panel">
+        @if (!_pullRequestMode)
+        {
+            <div class="columns">
+                <section>
+                    <h2 class="h6">Diagram files <small class="text-muted">on @(_repository?.DefaultBranch)</small></h2>
+                    <DiagramFileList Files="_files" Selected="@_selectedFile" OnSelect="SelectFileAsync" />
+                    @if (_filesTruncated)
+                    {
+                        <p class="form-text">This repository is very large, so the provider listed only part of it.</p>
+                    }
+                </section>
+                <section>
+                    @if (_selectedFile is null)
+                    {
+                        <p class="text-muted">Choose a file to compare two of its versions.</p>
+                    }
+                    else
+                    {
+                        <h2 class="h6 file-heading">@_selectedFile</h2>
+                        <div class="revisions">
+                            <RevisionSelect Label="Old" Revisions="_fileRevisions" Selected="_fileOld" SelectedChanged="OnFileOldChangedAsync" />
+                            <RevisionSelect Label="New" Revisions="_fileRevisions" Selected="_fileNew" SelectedChanged="OnFileNewChangedAsync" />
+                        </div>
+                        <p class="form-text">Commits are the ones that changed this file. Renames aren't followed for remote repositories.</p>
+                    }
+                </section>
+            </div>
+        }
+        else
+        {
+            <form class="pr-form" @onsubmit="OpenPullRequestAsync">
+                <label class="form-label" for="pr-number">Pull request number</label>
+                <div class="input-group">
+                    <input id="pr-number" class="form-control" inputmode="numeric" @bind="_pullRequestInput" disabled="@_busy" />
+                    <button type="submit" class="btn btn-primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_pullRequestInput))">Open</button>
+                </div>
+            </form>
+
+            @if (_pullRequest is not null)
+            {
+                <div class="pr-summary">
+                    <a href="@_pullRequest.WebUrl" target="_blank" rel="noopener noreferrer"><strong>#@_pullRequest.Number</strong> @_pullRequest.Title</a>
+                    <div class="text-muted small">Comparing <code>@_pullRequest.Base.DisplayName</code> with <code>@_pullRequest.Head.DisplayName</code></div>
+                </div>
+                <ChangedFileList Changes="_pullRequest.Changes" Selected="_selectedChange" OnSelect="SelectChangeAsync" />
+            }
+        }
+    </div>
+}
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger mt-3" role="alert">@_error</div>
+}
+
+@foreach (var note in _notes)
+{
+    <div class="alert alert-info" role="status">@note</div>
+}
+
+@if (_busy && _source is not null)
+{
+    <p class="text-muted">Loading…</p>
+}
+
+<DocumentComparison OldDocument="_oldDocument" NewDocument="_newDocument" />

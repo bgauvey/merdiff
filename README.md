@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Flowcharts get side-by-side and overlay views; sequence diagrams get side-by-side views. Remote repositories come next.
+> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Flowcharts get side-by-side and overlay views; sequence diagrams get side-by-side views. GitHub and Azure DevOps repositories and pull requests can be compared too. Export comes next.
 
 ## Why
 
@@ -58,7 +58,7 @@ flowchart LR
 ## Security and privacy
 
 - **Read only, everywhere.** MerDiff never commits, pushes or posts comments.
-- Remote connectors ask for read-only scopes. In v1, tokens are kept in memory for the session only, never written to disk, and never logged.
+- Remote connectors only send read requests, only to `api.github.com` or `dev.azure.com`. Tokens are kept in memory for the browser session only, never written to disk, and never logged. Public GitHub repositories work without a token.
 - Content from the file system and from local repos stays on your machine. The app refuses requests that don't come from this machine.
 - MerDiff remembers recently opened repository paths (paths only) in a small file in your application-data folder.
 
@@ -100,7 +100,7 @@ dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a reposi
 | --- | --- |
 | `MerDiff.slnx` | Solution file |
 | `src/MerDiff.Core/` | Diff engine: graph model, flowchart parser, matcher, classifier (Mermaid emitter planned) |
-| `src/MerDiff.Sources/` | File loading, Markdown block extraction, block pairing and local Git access (GitHub and Azure DevOps connectors planned) |
+| `src/MerDiff.Sources/` | File loading, Markdown block extraction, block pairing, local Git access, and read-only GitHub and Azure DevOps connectors |
 | `src/MerDiff.Web/` | Blazor web app: UI and rendering interop |
 | `test/MerDiff.Core.Tests/` | Engine tests: parser, diff engine, fixtures, performance |
 | `test/MerDiff.Sources.Tests/` | File loading and Markdown extraction tests |

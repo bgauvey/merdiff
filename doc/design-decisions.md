@@ -101,6 +101,11 @@ For unsupported diagram types (class, state, ER, others), or when one side fails
   - Existing Git Credential Manager and `gh` tokens are **not** used, because they're usually write-scoped.
   - **Compare a PR:** paste a GitHub or Azure DevOps PR URL to see the changed Mermaid files, diffed base against head. It's read-only: no comments and no bot.
   - GitLab and Bitbucket come in v1.x as further `IRemoteSource` implementations.
+  - *As built (step 7):*
+    - Tokens and anonymous access to public GitHub repositories work.
+    - **GitHub's OAuth device flow is pending.** It needs an OAuth App client ID registered by the project owner.
+    - Pull requests compare the **merge base** with the head, which is what the providers show as "files changed".
+    - Remote file history doesn't follow renames.
 
 ## Export
 
