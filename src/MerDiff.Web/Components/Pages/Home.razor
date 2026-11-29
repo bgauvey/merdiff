@@ -20,6 +20,6 @@
 {
     <section class="result" aria-live="polite">
         <h2 class="h5">Result</h2>
-        <ComparisonSummary Outcome="_outcome" />
+        <CompareResultView Outcome="_outcome" OldText="@(_oldText ?? "")" NewText="@(_newText ?? "")" />
     </section>
 }

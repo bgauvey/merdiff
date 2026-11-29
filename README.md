@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Early development. The flowchart diff engine and File System input work: pick two files and see a text summary of the changes. The rendered diff view comes next.
+> **Status:** Early development. Flowchart diffs work end to end from the file system: pick two files and see both diagrams side by side with highlighted changes and a clickable change list. Local Repo mode comes next.
 
 ## Why
 
@@ -88,7 +88,7 @@ dotnet run --project src/MerDiff.Web   # start the web app
 
 - **.NET 10** with a **Blazor Web App** that uses interactive server rendering, packaged as a `dotnet tool`
 - A purpose-built **C# Mermaid parser** for flowchart and sequence diagrams
-- **Mermaid.js** (bundled, pinned version) for rendering only, called through JS interop
+- **Mermaid.js 12.4.0** (bundled in `wwwroot/lib/mermaid`, pinned; see its README) for rendering only, called through JS interop
 - **LibGit2Sharp** for local Git history
 - **xUnit** for tests
 

@@ -10,7 +10,8 @@ public static class DiffEngine
     /// <param name="oldText">The old version's Mermaid text.</param>
     /// <param name="newText">The new version's Mermaid text.</param>
     /// <returns>
-    /// A <see cref="DiffOutcome.Compared"/> with the semantic diff, or a <see cref="DiffOutcome.Fallback"/>
+    /// A <see cref="DiffOutcome.Compared"/> with the semantic diff and both sides' highlighted Mermaid
+    /// text, or a <see cref="DiffOutcome.Fallback"/>
     /// when the types differ, the type isn't supported yet, or either side fails to parse.
     /// Never throws for bad diagram text.
     /// </returns>
@@ -54,7 +55,11 @@ public static class DiffEngine
             return SyntaxFallback(DiffSide.New, ex, oldType, newType);
         }
 
-        return new DiffOutcome.Compared(FlowchartDiffer.Compare(oldDiagram, newDiagram));
+        var diff = FlowchartDiffer.Compare(oldDiagram, newDiagram);
+        return new DiffOutcome.Compared(
+            diff,
+            FlowchartHighlighter.Highlight(oldText, oldDiagram, diff, DiffSide.Old),
+            FlowchartHighlighter.Highlight(newText, newDiagram, diff, DiffSide.New));
     }
 
     private static DiffOutcome.Fallback SyntaxFallback(DiffSide side, MermaidSyntaxException ex, DiagramType oldType, DiagramType newType) =>

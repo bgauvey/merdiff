@@ -58,3 +58,21 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* MerDiff: pulse a diagram element after jumping to it from the change list. Global because the
+   SVG is injected by Mermaid, outside Blazor's scoped CSS. */
+@keyframes merdiff-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+.merdiff-pulse {
+    animation: merdiff-pulse 0.55s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .merdiff-pulse {
+        animation: none;
+        outline: 3px solid #1b6ec2;
+    }
+}

@@ -1,0 +1,106 @@
+.change-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    max-height: calc(min(70vh, 640px) + 5rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.change-list h2 {
+    margin: 0;
+}
+
+.empty {
+    margin: 0;
+    color: #495057;
+    font-size: 0.9rem;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-symbol {
+    display: inline-flex;
+    justify-content: center;
+    width: 1.2rem;
+    border: 2px solid currentColor;
+    border-radius: 0.2rem;
+    line-height: 1.1;
+}
+
+.count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Same colours as the diagram highlights. */
+.added { color: #15803d; }
+.removed { color: #b91c1c; }
+.modified { color: #b45309; }
+.renamed { color: #1d4ed8; }
+.stylechanged { color: #4b5563; }
+
+.item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.4rem;
+    width: 100%;
+    margin: 0 0 0.25rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 0.35rem;
+    background: #fff;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.item:hover,
+.item:focus-visible {
+    border-color: #1b6ec2;
+    background: #eef5fc;
+}
+
+.kind {
+    color: #6c757d;
+}
+
+.id {
+    font-weight: 600;
+}
+
+.detail {
+    flex-basis: 100%;
+    color: #495057;
+}
+
+.note {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.prop {
+    font-weight: 600;
+}
+
+code {
+    word-break: break-all;
+}

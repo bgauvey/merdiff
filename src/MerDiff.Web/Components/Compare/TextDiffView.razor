@@ -1,0 +1,16 @@
+<div class="text-diff" role="region" aria-label="Text diff">
+    <table>
+        <colgroup><col class="num" /><col class="num" /><col class="mark" /><col /></colgroup>
+        <tbody>
+            @foreach (var line in _lines)
+            {
+                <tr class="@line.Kind.ToString().ToLowerInvariant()">
+                    <td class="num">@line.OldLine</td>
+                    <td class="num">@line.NewLine</td>
+                    <td class="mark" aria-label="@line.Kind">@Mark(line.Kind)</td>
+                    <td class="code">@line.Text</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

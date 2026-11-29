@@ -1,0 +1,30 @@
+<div class="side-by-side">
+    <div class="toolbar" role="toolbar" aria-label="Diagram view">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => ZoomAsync(1.25)" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => ZoomAsync(0.8)" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="btn btn-outline-secondary" @onclick="FitAsync" title="Fit both diagrams">Fit</button>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="@_syncId" checked="@_synced" @onchange="OnSyncChangedAsync" />
+            <label class="form-check-label" for="@_syncId">Sync pan and zoom</label>
+        </div>
+        @if (ShowHighlightLegend)
+        {
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="@_legendId" @bind="_showLegend" />
+                <label class="form-check-label" for="@_legendId">Legend</label>
+            </div>
+        }
+    </div>
+
+    @if (_showLegend && ShowHighlightLegend)
+    {
+        <DiffLegend />
+    }
+
+    <div class="panes">
+        <MermaidView @ref="_old" Label="Old" Source="@OldSource" />
+        <MermaidView @ref="_new" Label="New" Source="@NewSource" />
+    </div>
+</div>

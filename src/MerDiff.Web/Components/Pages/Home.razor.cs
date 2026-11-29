@@ -14,6 +14,8 @@ public partial class Home
     private int? _oldIndex;
     private int? _newIndex;
     private DiffOutcome? _outcome;
+    private string? _oldText;
+    private string? _newText;
 
     private void OnOldDocumentChanged(DiagramDocument? document)
     {
@@ -59,6 +61,8 @@ public partial class Home
     {
         var oldBlock = Selected(_oldDocument, _oldIndex);
         var newBlock = Selected(_newDocument, _newIndex);
+        _oldText = oldBlock?.Text;
+        _newText = newBlock?.Text;
         _outcome = oldBlock is null || newBlock is null ? null : DiffEngine.Compare(oldBlock.Text, newBlock.Text);
     }
 

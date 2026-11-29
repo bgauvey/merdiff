@@ -1,0 +1,19 @@
+@switch (Outcome)
+{
+    case DiffOutcome.Compared compared:
+        <div class="workspace">
+            <SideBySideView @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" />
+            <ChangeListPanel Diff="compared.Diff" OnSelect="FocusAsync" />
+        </div>
+        break;
+
+    case DiffOutcome.Fallback fallback:
+        <div class="alert alert-warning" role="status">
+            <strong>Changes can't be highlighted.</strong> @fallback.Message
+            Both versions are drawn below as they are, followed by a text diff.
+        </div>
+        <SideBySideView OldSource="@OldText" NewSource="@NewText" ShowHighlightLegend="false" />
+        <h2 class="h6 mt-4">Text diff</h2>
+        <TextDiffView OldText="@OldText" NewText="@NewText" />
+        break;
+}

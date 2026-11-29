@@ -1,0 +1,61 @@
+<aside class="change-list" aria-label="Changes">
+    <h2 class="h6">
+        @if (Diff.HasDifferences)
+        {
+            <text>@_total change@(_total == 1 ? "" : "s")</text>
+        }
+        else
+        {
+            <text>No differences</text>
+        }
+    </h2>
+
+    @if (!Diff.HasDifferences)
+    {
+        <p class="empty">The diagrams are the same. Line order, spacing and comments don't count as changes.</p>
+    }
+
+    @if (Diff.DiagramChanges.Count > 0)
+    {
+        <section>
+            <h3 class="group-title">Whole diagram</h3>
+            <ul>
+                @foreach (var change in Diff.DiagramChanges)
+                {
+                    <li class="note">
+                        <span class="prop">@DescribeProperty(change.Property)</span>
+                        <span class="values"><code>@Show(change.OldValue)</code> → <code>@Show(change.NewValue)</code></span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @foreach (var group in _groups)
+    {
+        <section>
+            <h3 class="group-title @CssFor(group.Kind)">
+                <span class="badge-symbol" aria-hidden="true">@Badge(group.Kind)</span>
+                @Title(group.Kind) <span class="count">@group.Items.Count</span>
+            </h3>
+            <ul>
+                @foreach (var e in group.Items)
+                {
+                    <li>
+                        <button type="button" class="item" @onclick="() => OnSelect.InvokeAsync(e)"
+                                title="Show this change in both diagrams">
+                            <span class="kind">@e.Kind.ToString().ToLowerInvariant()</span>
+                            <code class="id">@DescribeId(e)</code>
+                            @foreach (var p in e.Properties)
+                            {
+                                <span class="detail">
+                                    @DescribeProperty(p.Property): <code>@Show(p.OldValue)</code> → <code>@Show(p.NewValue)</code>
+                                </span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</aside>

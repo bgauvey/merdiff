@@ -1,0 +1,39 @@
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.legend small {
+    color: #6c757d;
+}
+
+/* Same colours and patterns as FlowchartHighlighter's classDefs. */
+.swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.1rem;
+    border: 3px solid;
+    border-radius: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.added { border-color: #15803d; background: #16a34a33; color: #15803d; }
+.removed { border-color: #b91c1c; background: #dc262633; color: #b91c1c; border-style: dashed; }
+.modified { border-color: #b45309; background: #f59e0b33; color: #b45309; border-style: dashed; }
+.renamed { border-color: #1d4ed8; background: #2563eb33; color: #1d4ed8; }
+.styling { border: 2px dotted #6b7280; }

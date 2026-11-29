@@ -1,0 +1,10 @@
+<figure class="pane">
+    <figcaption class="pane-label">@Label <span class="hint">Drag to pan · Ctrl/⌘ + scroll to zoom</span></figcaption>
+    <div class="viewport" @ref="Viewport" tabindex="0" aria-label="@($"{Label} diagram. Drag to pan; Ctrl or Command plus scroll to zoom.")">
+        <div class="stage"></div>
+    </div>
+    @if (_error is not null)
+    {
+        <p class="render-error" role="alert"><strong>Mermaid couldn't draw this diagram.</strong> @_error</p>
+    }
+</figure>
