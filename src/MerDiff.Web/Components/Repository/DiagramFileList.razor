@@ -1,0 +1,23 @@
+<div class="file-list">
+    <input type="search" class="form-control form-control-sm" placeholder="Filter files"
+           aria-label="Filter diagram files" @bind="_filter" @bind:event="oninput" />
+    @if (Files.Count == 0)
+    {
+        <p class="message">No Mermaid files found. Markdown files count only when they mention <code>mermaid</code>.</p>
+    }
+    else
+    {
+        <ul role="listbox" aria-label="Diagram files">
+            @foreach (var file in Visible())
+            {
+                <li>
+                    <button type="button" role="option" aria-selected="@(file == Selected)"
+                            class="file @(file == Selected ? "selected" : null)" @onclick="() => OnSelect.InvokeAsync(file)">
+                        @file
+                    </button>
+                </li>
+            }
+        </ul>
+        <p class="count">@Visible().Count() of @Files.Count files</p>
+    }
+</div>

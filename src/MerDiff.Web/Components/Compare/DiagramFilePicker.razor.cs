@@ -4,10 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 
 namespace MerDiff.Web.Components.Compare;
 
-/// <summary>
-/// Lets the user pick or drop one <c>.mmd</c> or <c>.md</c> file, loads it, and, for Markdown files
-/// with several diagrams, lets them choose which block to compare.
-/// </summary>
+/// <summary>Lets the user pick or drop one <c>.mmd</c> or <c>.md</c> file and loads it.</summary>
 public partial class DiagramFilePicker
 {
     private bool _loading;
@@ -24,14 +21,6 @@ public partial class DiagramFilePicker
     /// <summary>Raised when a file is loaded or removed.</summary>
     [Parameter]
     public EventCallback<DiagramDocument?> DocumentChanged { get; set; }
-
-    /// <summary>The 0-based index of the chosen block, or null when none is chosen.</summary>
-    [Parameter]
-    public int? SelectedIndex { get; set; }
-
-    /// <summary>Raised when the user chooses a different block.</summary>
-    [Parameter]
-    public EventCallback<int?> SelectedIndexChanged { get; set; }
 
     private async Task OnFileChangedAsync(InputFileChangeEventArgs e)
     {
@@ -62,12 +51,6 @@ public partial class DiagramFilePicker
         {
             _loading = false;
         }
-    }
-
-    private async Task OnBlockChangedAsync(ChangeEventArgs e)
-    {
-        int? index = int.TryParse(e.Value?.ToString(), out var i) ? i : null;
-        await SelectedIndexChanged.InvokeAsync(index);
     }
 
     private async Task ClearAsync()

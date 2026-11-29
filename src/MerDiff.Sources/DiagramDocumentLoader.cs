@@ -132,7 +132,8 @@ public static class DiagramDocumentLoader
         return text;
     }
 
-    private static string FormatSize(long bytes) =>
+    /// <summary>Formats a byte count for messages, such as <c>1 MB</c> or <c>512 KB</c>.</summary>
+    internal static string FormatSize(long bytes) =>
         bytes >= 1024 * 1024 && bytes % (1024 * 1024) == 0 ? $"{bytes / (1024 * 1024)} MB"
         : bytes >= 1024 && bytes % 1024 == 0 ? $"{bytes / 1024} KB"
         : $"{bytes} bytes";

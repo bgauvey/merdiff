@@ -1,0 +1,15 @@
+@if (OldDocument is not null || NewDocument is not null)
+{
+    <div class="blocks">
+        <BlockSelect Label="Old" Document="OldDocument" SelectedIndex="_oldIndex" SelectedIndexChanged="OnOldIndexChanged" />
+        <BlockSelect Label="New" Document="NewDocument" SelectedIndex="_newIndex" SelectedIndexChanged="OnNewIndexChanged" />
+    </div>
+}
+
+@if (_outcome is not null)
+{
+    <section class="result" aria-live="polite">
+        <h2 class="h5">Result</h2>
+        <CompareResultView Outcome="_outcome" OldText="@(_oldText ?? "")" NewText="@(_newText ?? "")" />
+    </section>
+}

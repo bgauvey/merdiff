@@ -1,0 +1,28 @@
+<div class="block-select">
+    @if (Document is not null)
+    {
+        <span class="side">@Label</span>
+        @if (Document.Blocks.Count == 0)
+        {
+            <p class="message">This file has no Mermaid blocks.</p>
+        }
+        else if (Document.Blocks.Count == 1)
+        {
+            <p class="message">@Document.Blocks[0].Label</p>
+        }
+        else
+        {
+            <select class="form-select form-select-sm" aria-label="@($"{Label} diagram")"
+                    value="@(SelectedIndex?.ToString() ?? "")" @onchange="OnChangedAsync">
+                @if (SelectedIndex is null)
+                {
+                    <option value="" disabled>Choose a diagram…</option>
+                }
+                @foreach (var block in Document.Blocks)
+                {
+                    <option value="@block.Index">@(block.Index + 1). @block.Label (line @block.StartLine)</option>
+                }
+            </select>
+        }
+    }
+</div>

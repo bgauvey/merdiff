@@ -1,0 +1,86 @@
+@page "/repo"
+
+<PageTitle>Compare in a repository · MerDiff</PageTitle>
+
+<h1 class="h3">Compare in a repository</h1>
+
+@if (_repo is null)
+{
+    <p class="text-muted">Compare a diagram across commits, branches, tags, staged changes and your working copy.</p>
+    <RepositoryPicker InitialPath="@_initialPath" Recent="_recent" Error="@_repoError" Busy="_busy" OnOpen="OpenAsync" />
+}
+else
+{
+    <div class="repo-bar">
+        <div class="repo-name">
+            <strong>@_repo.Info.Name</strong>
+            @if (_repo.Info.CurrentBranch is { } branch)
+            {
+                <span class="text-muted">on</span> <code>@branch</code>
+            }
+            <span class="repo-path" title="@_repo.Info.RootPath">@_repo.Info.RootPath</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CloseRepository">Change repository</button>
+    </div>
+
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button type="button" role="tab" class="nav-link @(_changedFilesMode ? null : "active")" aria-selected="@(!_changedFilesMode)"
+                    @onclick="() => SetModeAsync(false)">One file</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button type="button" role="tab" class="nav-link @(_changedFilesMode ? "active" : null)" aria-selected="@_changedFilesMode"
+                    @onclick="() => SetModeAsync(true)">Changed files</button>
+        </li>
+    </ul>
+
+    <div class="mode-panel">
+        @if (!_changedFilesMode)
+        {
+            <div class="columns">
+                <section>
+                    <h2 class="h6">Diagram files <small class="text-muted">in @(_listingRevision?.DisplayName.ToLowerInvariant() ?? "the repository")</small></h2>
+                    <DiagramFileList Files="_files" Selected="@_selectedFile" OnSelect="SelectFileAsync" />
+                </section>
+                <section>
+                    @if (_selectedFile is null)
+                    {
+                        <p class="text-muted">Choose a file to compare two of its versions.</p>
+                    }
+                    else
+                    {
+                        <h2 class="h6 file-heading">@_selectedFile</h2>
+                        <div class="revisions">
+                            <RevisionSelect Label="Old" Revisions="_fileRevisions" Selected="_fileOld" SelectedChanged="OnFileOldChangedAsync" />
+                            <RevisionSelect Label="New" Revisions="_fileRevisions" Selected="_fileNew" SelectedChanged="OnFileNewChangedAsync" />
+                        </div>
+                        <p class="form-text">History follows renames. Branches and tags are listed only when they contain this file.</p>
+                    }
+                </section>
+            </div>
+        }
+        else
+        {
+            <div class="revisions wide">
+                <RevisionSelect Label="Old" Revisions="_revisions" Selected="_changesOld" SelectedChanged="OnChangesOldChangedAsync" />
+                <RevisionSelect Label="New" Revisions="_revisions" Selected="_changesNew" SelectedChanged="OnChangesNewChangedAsync" />
+            </div>
+            @if (_changes is not null)
+            {
+                <ChangedFileList Changes="_changes" Selected="_selectedChange" OnSelect="SelectChangeAsync" />
+            }
+        }
+    </div>
+
+    @if (_loadError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@_loadError</div>
+    }
+
+    @foreach (var note in _notes)
+    {
+        <div class="alert alert-info" role="status">@note</div>
+    }
+
+    <DocumentComparison OldDocument="_oldDocument" NewDocument="_newDocument" />
+}

@@ -18,4 +18,8 @@
     <InternalsVisibleTo Include="MerDiff.Sources.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="LibGit2Sharp" Version="0.32.0" />
+  </ItemGroup>
+
 </Project>

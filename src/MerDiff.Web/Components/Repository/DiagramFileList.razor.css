@@ -1,0 +1,46 @@
+.file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+ul {
+    max-height: 22rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.file {
+    display: block;
+    width: 100%;
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    word-break: break-all;
+}
+
+.file:hover,
+.file:focus-visible {
+    background: #eef5fc;
+}
+
+.file.selected {
+    background: #1b6ec2;
+    color: #fff;
+}
+
+.message,
+.count {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.85rem;
+}

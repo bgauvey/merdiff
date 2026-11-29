@@ -1,0 +1,55 @@
+ul {
+    max-height: 22rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.file {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    width: 100%;
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    text-align: left;
+    font-size: 0.82rem;
+}
+
+.file:hover,
+.file:focus-visible {
+    background: #eef5fc;
+}
+
+.file.selected {
+    background: #dbe9f8;
+}
+
+.path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+}
+
+.status {
+    flex: none;
+    width: 4.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.added { color: #15803d; }
+.deleted { color: #b91c1c; }
+.modified { color: #b45309; }
+.renamed { color: #1d4ed8; }
+
+.message {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.85rem;
+}

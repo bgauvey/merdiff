@@ -1,0 +1,32 @@
+<form class="repo-picker" @onsubmit="SubmitAsync">
+    <label class="form-label" for="repo-path">Repository folder</label>
+    <div class="input-group">
+        <input id="repo-path" class="form-control font-monospace" placeholder="~/source/my-project"
+               autocomplete="off" spellcheck="false" @bind="_path" disabled="@Busy" />
+        <button type="submit" class="btn btn-primary" disabled="@(Busy || string.IsNullOrWhiteSpace(_path))">
+            @(Busy ? "Opening…" : "Open")
+        </button>
+    </div>
+    <div class="form-text">Any folder inside a Git repository on this machine. MerDiff only reads it.</div>
+
+    @if (Error is not null)
+    {
+        <p class="error" role="alert">@Error</p>
+    }
+
+    @if (Recent.Count > 0)
+    {
+        <div class="recent">
+            <span class="recent-title">Recent</span>
+            <ul>
+                @foreach (var path in Recent)
+                {
+                    <li>
+                        <button type="button" class="btn btn-link btn-sm font-monospace" disabled="@Busy"
+                                @onclick="() => OpenAsync(path)">@path</button>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</form>

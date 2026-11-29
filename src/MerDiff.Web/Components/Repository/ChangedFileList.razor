@@ -1,0 +1,30 @@
+<div class="changed-files">
+    @if (Changes.Count == 0)
+    {
+        <p class="message">No diagram files differ between these revisions.</p>
+    }
+    else
+    {
+        <ul aria-label="Changed diagram files">
+            @foreach (var change in Changes)
+            {
+                <li>
+                    <button type="button" class="file @(change == Selected ? "selected" : null)" aria-pressed="@(change == Selected)"
+                            @onclick="() => OnSelect.InvokeAsync(change)">
+                        <span class="status @change.Status.ToString().ToLowerInvariant()">@change.Status</span>
+                        <span class="path">
+                            @if (change.Status == FileChangeStatus.Renamed)
+                            {
+                                @change.OldPath <text> → </text> @change.NewPath
+                            }
+                            else
+                            {
+                                @change.Path
+                            }
+                        </span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>

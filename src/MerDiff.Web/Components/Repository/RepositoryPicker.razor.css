@@ -1,0 +1,33 @@
+.repo-picker {
+    max-width: 48rem;
+}
+
+.error {
+    margin: 0.5rem 0 0;
+    color: #b02a37;
+    font-size: 0.9rem;
+}
+
+.recent {
+    margin-top: 1rem;
+}
+
+.recent-title {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.recent ul {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recent .btn-link {
+    padding: 0.1rem 0;
+    text-align: left;
+    word-break: break-all;
+}

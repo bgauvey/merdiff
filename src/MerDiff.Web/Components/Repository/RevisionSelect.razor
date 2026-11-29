@@ -1,0 +1,18 @@
+<label class="revision-select">
+    <span class="side">@Label</span>
+    <select class="form-select form-select-sm" value="@SelectedValue" @onchange="OnChangedAsync" disabled="@(Revisions.Count == 0)">
+        @if (Selected is null)
+        {
+            <option value="" disabled>Choose a revision…</option>
+        }
+        @foreach (var group in Groups())
+        {
+            <optgroup label="@group.Title">
+                @foreach (var (revision, index) in group.Items)
+                {
+                    <option value="@index">@Describe(revision)</option>
+                }
+            </optgroup>
+        }
+    </select>
+</label>

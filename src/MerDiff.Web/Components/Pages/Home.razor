@@ -8,18 +8,8 @@
 </p>
 
 <div class="pickers">
-    <DiagramFilePicker SideLabel="Old"
-                       Document="_oldDocument" DocumentChanged="OnOldDocumentChanged"
-                       SelectedIndex="_oldIndex" SelectedIndexChanged="OnOldIndexChanged" />
-    <DiagramFilePicker SideLabel="New"
-                       Document="_newDocument" DocumentChanged="OnNewDocumentChanged"
-                       SelectedIndex="_newIndex" SelectedIndexChanged="OnNewIndexChanged" />
+    <DiagramFilePicker SideLabel="Old" @bind-Document="_oldDocument" />
+    <DiagramFilePicker SideLabel="New" @bind-Document="_newDocument" />
 </div>
 
-@if (_outcome is not null)
-{
-    <section class="result" aria-live="polite">
-        <h2 class="h5">Result</h2>
-        <CompareResultView Outcome="_outcome" OldText="@(_oldText ?? "")" NewText="@(_newText ?? "")" />
-    </section>
-}
+<DocumentComparison OldDocument="_oldDocument" NewDocument="_newDocument" />

@@ -72,18 +72,6 @@
     color: #6c757d;
 }
 
-.block-select {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.9rem;
-}
-
-.picker-message {
-    margin: 0;
-    color: #495057;
-    font-size: 0.9rem;
-}
 
 .picker-error {
     margin: 0;
