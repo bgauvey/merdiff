@@ -1,0 +1,92 @@
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.picker-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2rem;
+}
+
+.side {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.file-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drop-zone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 9rem;
+    border: 2px dashed #adb5bd;
+    border-radius: 0.5rem;
+    background: #f8f9fa;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.drop-zone:hover,
+.drop-zone:focus-within {
+    border-color: #1b6ec2;
+    background: #eef5fc;
+}
+
+.drop-zone.loading {
+    cursor: progress;
+}
+
+/* The real file input covers the whole zone, so both clicking and dropping a file work without JavaScript. */
+.drop-zone ::deep input[type=file] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.drop-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    pointer-events: none;
+}
+
+.drop-text small {
+    color: #6c757d;
+}
+
+.block-select {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.picker-message {
+    margin: 0;
+    color: #495057;
+    font-size: 0.9rem;
+}
+
+.picker-error {
+    margin: 0;
+    color: #b02a37;
+    font-size: 0.9rem;
+}

@@ -1,0 +1,57 @@
+<div class="picker">
+    <div class="picker-heading">
+        <span class="side">@SideLabel</span>
+        @if (Document is not null)
+        {
+            <span class="file-name" title="@Document.FileName">@Document.FileName</span>
+            <button type="button" class="btn btn-link btn-sm" @onclick="ClearAsync">Remove</button>
+        }
+    </div>
+
+    @if (Document is null)
+    {
+        <label class="drop-zone @(_loading ? "loading" : null)">
+            <InputFile OnChange="OnFileChangedAsync" accept="@DiagramDocumentLoader.AcceptAttribute" aria-label="@($"Choose the {SideLabel.ToLowerInvariant()} file")" />
+            <span class="drop-text">
+                @if (_loading)
+                {
+                    <text>Reading file…</text>
+                }
+                else
+                {
+                    <strong>Drop a file here</strong> <span>or click to choose</span>
+                    <small>.mmd, .mermaid, .md or .markdown</small>
+                }
+            </span>
+        </label>
+    }
+    else if (Document.Blocks.Count == 0)
+    {
+        <p class="picker-message">This file has no Mermaid blocks.</p>
+    }
+    else if (Document.Blocks.Count > 1)
+    {
+        <label class="block-select">
+            <span>Diagram</span>
+            <select class="form-select form-select-sm" value="@(SelectedIndex?.ToString() ?? "")" @onchange="OnBlockChangedAsync">
+                @if (SelectedIndex is null)
+                {
+                    <option value="" disabled>Choose a diagram…</option>
+                }
+                @foreach (var block in Document.Blocks)
+                {
+                    <option value="@block.Index">@(block.Index + 1). @block.Label (line @block.StartLine)</option>
+                }
+            </select>
+        </label>
+    }
+    else
+    {
+        <p class="picker-message">@Document.Blocks[0].Label</p>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="picker-error" role="alert">@_error</p>
+    }
+</div>

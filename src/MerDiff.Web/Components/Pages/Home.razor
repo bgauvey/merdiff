@@ -1,7 +1,25 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Compare files · MerDiff</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1 class="h3">Compare two files</h1>
+<p class="text-muted">
+    Choose the old and new versions of a Mermaid diagram. The files are read on this machine and never leave it.
+</p>
 
-Welcome to your new app.
+<div class="pickers">
+    <DiagramFilePicker SideLabel="Old"
+                       Document="_oldDocument" DocumentChanged="OnOldDocumentChanged"
+                       SelectedIndex="_oldIndex" SelectedIndexChanged="OnOldIndexChanged" />
+    <DiagramFilePicker SideLabel="New"
+                       Document="_newDocument" DocumentChanged="OnNewDocumentChanged"
+                       SelectedIndex="_newIndex" SelectedIndexChanged="OnNewIndexChanged" />
+</div>
+
+@if (_outcome is not null)
+{
+    <section class="result" aria-live="polite">
+        <h2 class="h5">Result</h2>
+        <ComparisonSummary Outcome="_outcome" />
+    </section>
+}

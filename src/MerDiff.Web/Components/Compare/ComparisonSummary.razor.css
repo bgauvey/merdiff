@@ -1,0 +1,36 @@
+.counts,
+.notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.notes {
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.count {
+    padding-left: 0.6rem;
+    border-left: 4px solid currentColor;
+}
+
+/* Colours follow the agreed legend: added green, removed red, modified amber, renamed blue. */
+.count-added, .change-added { color: #146c43; }
+.count-removed, .change-removed { color: #b02a37; }
+.count-modified, .change-modified { color: #997404; }
+.count-renamed, .change-renamed { color: #0a58ca; }
+.count-stylechanged, .change-stylechanged { color: #495057; }
+
+.badge {
+    border: 1px solid currentColor;
+    background: transparent;
+    font-weight: 600;
+}
+
+.changes code {
+    word-break: break-all;
+}

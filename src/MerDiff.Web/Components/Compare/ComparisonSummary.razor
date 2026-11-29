@@ -1,0 +1,63 @@
+@* Temporary text summary of a comparison. Step 3 replaces it with the rendered side-by-side view and change-list panel. *@
+
+@switch (Outcome)
+{
+    case DiffOutcome.Fallback fallback:
+        <div class="alert alert-warning" role="status">
+            <strong>Can't highlight changes.</strong> @fallback.Message
+            @if (fallback.Error is not null)
+            {
+                <div class="small mt-1">Check line @fallback.Error.Line of the @(fallback.Side == DiffSide.Old ? "old" : "new") diagram.</div>
+            }
+        </div>
+        break;
+
+    case DiffOutcome.Compared { Diff.HasDifferences: false }:
+        <div class="alert alert-success" role="status">No differences. The diagrams are the same.</div>
+        break;
+
+    case DiffOutcome.Compared compared:
+        <div class="summary">
+            <ul class="counts">
+                @foreach (var (kind, count) in Counts(compared.Diff))
+                {
+                    <li class="count count-@kind.ToString().ToLowerInvariant()"><strong>@count</strong> @Describe(kind)</li>
+                }
+            </ul>
+
+            @if (compared.Diff.DiagramChanges.Count > 0)
+            {
+                <ul class="notes">
+                    @foreach (var change in compared.Diff.DiagramChanges)
+                    {
+                        <li>@change.Property: <code>@Show(change.OldValue)</code> → <code>@Show(change.NewValue)</code></li>
+                    }
+                </ul>
+            }
+
+            <table class="table table-sm changes">
+                <thead>
+                    <tr><th>Change</th><th>Element</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in compared.Diff.Changes)
+                    {
+                        <tr>
+                            <td><span class="badge change-@e.Change.ToString().ToLowerInvariant()">@Describe(e.Change)</span></td>
+                            <td>
+                                @e.Kind.ToString().ToLowerInvariant()
+                                <code>@(e.OldId is not null && e.NewId is not null && e.OldId != e.NewId ? $"{e.OldId} → {e.NewId}" : e.Id)</code>
+                            </td>
+                            <td>
+                                @foreach (var p in e.Properties)
+                                {
+                                    <div>@p.Property: <code>@Show(p.OldValue)</code> → <code>@Show(p.NewValue)</code></div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        break;
+}
