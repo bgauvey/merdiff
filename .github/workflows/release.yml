@@ -2,11 +2,10 @@
 # build, test, pack with the tag's version, smoke-test the installed tool, push to NuGet with
 # trusted publishing, then create a GitHub release with the package attached.
 #
-# One-time setup (see doc/releasing.md):
-#   - nuget.org: a trusted publishing policy for this repository, workflow file "release.yml"
-#     and environment "nuget".
-#   - GitHub: an environment named "nuget" (add required reviewers to approve each release),
-#     with a secret NUGET_USER holding the nuget.org profile name (not an email address).
+# Publishing uses nuget.org trusted publishing: no API key is stored anywhere. GitHub's OIDC token
+# for this run is exchanged for a NuGet API key that lasts one hour. It needs a trusted publishing
+# policy on nuget.org (owner bgauvey) for repository bgauvey/merdiff, workflow file "release.yml",
+# no environment, covering the package ID "MerDiff". See doc/releasing.md.
 name: Release
 
 on:
@@ -80,9 +79,9 @@ jobs:
     name: Publish to nuget.org
     needs: build
     runs-on: ubuntu-latest
-    # Must match the Environment in the nuget.org trusted publishing policy. Add required
-    # reviewers to this environment in GitHub to approve each release before it's pushed.
-    environment: nuget
+    # The nuget.org policy names no environment, so this job doesn't use one. To require approval
+    # before each publish, create a GitHub environment (for example "nuget") with required
+    # reviewers, add `environment: nuget` here, and set the same Environment on the nuget.org policy.
     permissions:
       id-token: write # lets NuGet/login exchange GitHub's OIDC token for a short-lived API key
     steps:
@@ -96,11 +95,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Get a short-lived NuGet API key
+      - name: Get a short-lived NuGet API key (trusted publishing)
         id: login
         uses: NuGet/login@v1
         with:
-          user: ${{ secrets.NUGET_USER }}
+          user: bgauvey # the nuget.org account that owns the trusted publishing policy (a public profile name)
 
       - name: Push to nuget.org
         run: >-

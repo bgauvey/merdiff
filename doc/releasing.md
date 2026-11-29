@@ -16,20 +16,34 @@ bash build/smoke-test.sh artifacts .
 
 ## One-time setup
 
-The release workflow publishes with NuGet **trusted publishing**. GitHub proves which workflow is running, and nuget.org returns an API key that lasts one hour. No long-lived API key is stored anywhere.
+The release workflow publishes with NuGet **trusted publishing**:
 
-1. **On nuget.org**, sign in as the account that will own the `MerDiff` package. Open your user menu, choose **Trusted Publishing**, and add a policy:
-   - **Repository owner:** `bgauvey`
-   - **Repository:** `merdiff`
-   - **Workflow file:** `release.yml` (just the file name, not the path)
-   - **Environment:** `nuget`
+- In the publish job, `NuGet/login@v1` exchanges the run's GitHub OIDC token (the job has `id-token: write`) for a nuget.org API key that lasts one hour.
+- `dotnet nuget push` uses that key.
+- No long-lived API key or secret is stored in GitHub.
 
-   A new policy can start out temporarily active for 7 days. It becomes permanent after the first successful publish.
+There is no GitHub setup to do: no secrets and no environment. The only setup is the trusted publishing policy on nuget.org, signed in as `bgauvey`:
 
-2. **On GitHub**, go to **Settings → Environments** and create an environment named `nuget`. Then:
-   - Add a secret `NUGET_USER` holding your nuget.org **profile name**, not your email address.
-   - Optionally, add yourself as a **required reviewer**. Each release then waits for your approval before anything is pushed to nuget.org.
-   - Optionally, limit the environment to tags matching `v*`.
+| Field | Value |
+| --- | --- |
+| Package owner | `bgauvey` |
+| Repository owner | `bgauvey` |
+| Repository | `merdiff` |
+| Workflow file | `release.yml` (the file name only, not the path) |
+| Environment | *(empty)* |
+| Packages | must include the package ID **`MerDiff`** |
+
+For the package pattern, use `MerDiff`, or `MerDiff*` to also cover future `MerDiff.*` packages. A pattern of `merdiff.*` does **not** match `MerDiff` itself, because it needs a dot after the name, and nuget.org would reject the push.
+
+### Optional: approve each release
+
+To have each publish wait for your approval:
+
+1. On GitHub, create an environment under **Settings → Environments** (for example `nuget`) with yourself as a required reviewer.
+2. Add `environment: nuget` to the `publish` job in `release.yml`.
+3. Set the same name in the nuget.org policy's **Environment** field.
+
+The workflow and the policy must agree. When the policy names an environment, only jobs in that environment can publish.
 
 ## Cutting a release
 
@@ -44,7 +58,7 @@ The release workflow publishes with NuGet **trusted publishing**. GitHub proves 
 
    A tag with a suffix, such as `v0.2.0-beta.1`, is published as a NuGet prerelease and marked as a prerelease on GitHub.
 
-4. If the `nuget` environment has required reviewers, approve the **Publish to nuget.org** job in the workflow run.
+4. If you've set up an approval environment, approve the **Publish to nuget.org** job in the workflow run.
 
 nuget.org can take a few minutes to index a new version. After that, anyone can install it with `dotnet tool install --global MerDiff`.
 
