@@ -136,6 +136,10 @@ jobs:
         with:
           user: bgauvey # the nuget.org account that owns the trusted publishing policy (a public profile name)
 
+      # This is trusted publishing, not a stored API key. `dotnet nuget push` only accepts a key
+      # through --api-key, so the push uses the temporary key NuGet/login just created from this
+      # run's GitHub OIDC token. It's valid for one hour, and no NuGet secret exists in this
+      # repository. This is the flow nuget.org documents for trusted publishing.
       - name: Push to nuget.org
         run: >-
           dotnet nuget push "artifacts/*.nupkg"
