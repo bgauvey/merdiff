@@ -1,0 +1,54 @@
+/* Classic Windows toolbar button: flat on the button face, a thin highlight border on hover, and a
+   sunken, tinted look when pressed or toggled on. */
+.tb-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: #1f1f1f;
+    font: inherit;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+}
+
+.tb-button:hover:not(:disabled) {
+    border-color: #7eb4ea;
+    background: #e5f1fb;
+    color: #1f1f1f;
+}
+
+.tb-button:active:not(:disabled),
+.tb-button.pressed {
+    border-color: #569de5;
+    background: #cce4f7;
+}
+
+.tb-button.pressed:hover:not(:disabled) {
+    background: #b8d6f2;
+}
+
+.tb-button:focus-visible {
+    outline: 1px dotted #000;
+    outline-offset: -3px;
+}
+
+.tb-button:disabled {
+    color: #a0a0a0;
+}
+
+.tb-button:disabled .tb-icon {
+    opacity: 0.4;
+    filter: grayscale(1);
+}
+
+.tb-icon {
+    flex: none;
+    stroke-linejoin: round;
+}

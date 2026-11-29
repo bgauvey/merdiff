@@ -1,5 +1,7 @@
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    height: 100%;
+    overflow: hidden; /* the layout's document area scrolls, so the toolbar and status bar stay put */
 }
 
 a, .btn-link {

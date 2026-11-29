@@ -1,19 +1,13 @@
 @inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="app-window">
+    <AppToolbar />
 
-    <main>
-        <div class="top-row px-4">
-            <span class="text-muted small">Read only · runs on your machine</span>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    <main class="app-content">
+        @Body
     </main>
+
+    <StatusBar />
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

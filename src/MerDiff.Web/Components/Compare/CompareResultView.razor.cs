@@ -8,19 +8,24 @@ using Microsoft.AspNetCore.Components;
 namespace MerDiff.Web.Components.Compare;
 
 /// <summary>
-/// Shows a comparison result. A semantic diff gets the highlighted diagrams (side by side or
-/// overlay) with the change list beside them, and SVG, PNG and Markdown export; a fallback gets a
-/// banner, both diagrams drawn as they are, and a text diff.
+/// Shows a comparison result: the highlighted diagrams (side by side or overlay) with the change
+/// list beside them, or, for a fallback, a banner, both diagrams drawn as they are, and a text diff.
+/// Registers itself with <see cref="DiffCommands"/> so the app toolbar's view, zoom and export
+/// commands act on it.
 /// </summary>
-public partial class CompareResultView
+public sealed partial class CompareResultView : IDiffCommandTarget, IDisposable
 {
     private DiffViewer? _view;
-    private bool _exporting;
     private string? _exportError;
+    private DiffOutcome? _announced;
 
     /// <summary>The interop service that downloads exports.</summary>
     [Inject]
     public required MermaidInterop Interop { get; set; }
+
+    /// <summary>The toolbar connection.</summary>
+    [Inject]
+    public required DiffCommands Commands { get; set; }
 
     /// <summary>The comparison result.</summary>
     [Parameter, EditorRequired]
@@ -42,32 +47,103 @@ public partial class CompareResultView
     [Parameter]
     public string NewSource { get; set; } = "new version";
 
-    private Task FocusAsync(ElementDiff element) => _view?.FocusAsync(element) ?? Task.CompletedTask;
+    /// <inheritdoc />
+    public bool CanOverlay => Outcome is DiffOutcome.Compared { Overlay: not null };
 
-    private async Task ExportImageAsync(string format)
+    /// <inheritdoc />
+    public bool IsOverlay => _view?.IsOverlay ?? false;
+
+    /// <inheritdoc />
+    public bool IsSynced => _view?.IsSynced ?? true;
+
+    /// <inheritdoc />
+    public bool HasLegend => Outcome is DiffOutcome.Compared;
+
+    /// <inheritdoc />
+    public bool IsLegendVisible => _view?.IsLegendVisible ?? false;
+
+    /// <inheritdoc />
+    public bool CanExport => Outcome is DiffOutcome.Compared;
+
+    /// <inheritdoc />
+    public string? StatusText => Outcome switch
     {
-        if (_view is null)
+        DiffOutcome.Compared compared => ChangeDescriptions.Summary(compared.Diff),
+        DiffOutcome.Fallback => "Changes can't be highlighted",
+        _ => null,
+    };
+
+    /// <inheritdoc />
+    public Task SetOverlayAsync(bool overlay)
+    {
+        _view?.SetOverlay(overlay);
+        Commands.NotifyChanged();
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task ZoomAsync(double factor) => _view?.ZoomAsync(factor) ?? Task.CompletedTask;
+
+    /// <inheritdoc />
+    public Task FitAsync() => _view?.FitAsync() ?? Task.CompletedTask;
+
+    /// <inheritdoc />
+    public async Task SetSyncedAsync(bool synced)
+    {
+        if (_view is not null)
+        {
+            await _view.SetSyncedAsync(synced);
+        }
+
+        Commands.NotifyChanged();
+    }
+
+    /// <inheritdoc />
+    public void SetLegendVisible(bool visible)
+    {
+        _view?.SetLegendVisible(visible);
+        Commands.NotifyChanged();
+    }
+
+    /// <inheritdoc />
+    public async Task ExportAsync(string format)
+    {
+        if (Outcome is not DiffOutcome.Compared compared || _view is null)
         {
             return;
         }
 
-        _exporting = true;
-        _exportError = null;
-        try
+        _exportError = format == "md"
+            ? await ExportMarkdownAsync(compared)
+            : await _view.ExportImageAsync(format, FileName(format), $"{OldSource}  →  {NewSource}");
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => Commands.Detach(this);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => _exportError = null;
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Attach after rendering so the toolbar sees the viewer; re-announce when the result changes
+        // so the toolbar's enabled states and the status bar update.
+        if (!ReferenceEquals(Commands.Target, this) || !ReferenceEquals(_announced, Outcome))
         {
-            _exportError = await _view.ExportImageAsync(format, FileName(format), $"{OldSource}  →  {NewSource}");
-        }
-        finally
-        {
-            _exporting = false;
+            _announced = Outcome;
+            Commands.Attach(this);
         }
     }
 
-    private async Task ExportMarkdownAsync(DiffOutcome.Compared compared)
+    private Task FocusAsync(ElementDiff element) => _view?.FocusAsync(element) ?? Task.CompletedTask;
+
+    private async Task<string?> ExportMarkdownAsync(DiffOutcome.Compared compared)
     {
-        _exportError = null;
         var markdown = MarkdownReport.Build(compared, OldSource, NewSource, DateTimeOffset.Now);
         await Interop.DownloadTextAsync(FileName("md"), markdown, "text/markdown");
+        return null;
     }
 
     /// <summary>A download name such as <c>merdiff-checkout-20261129-1030.svg</c>, based on the new file's name.</summary>

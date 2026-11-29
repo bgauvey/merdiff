@@ -1,0 +1,41 @@
+<div class="app-toolbar" role="toolbar" aria-label="MerDiff">
+    <span class="tb-brand" aria-hidden="true"><img src="favicon.svg" width="16" height="16" alt="" />MerDiff</span>
+
+    <div class="tb-group" role="group" aria-label="Compare">
+        <ToolbarButton Icon="files" Text="Files" Href="" Pressed="@IsCurrent("")" Title="Compare two files from this computer" />
+        <ToolbarButton Icon="repository" Text="Repository" Href="repo" Pressed="@IsCurrent("repo")" Title="Compare versions in a local Git repository" />
+        <ToolbarButton Icon="remote" Text="Remote" Href="remote" Pressed="@IsCurrent("remote")" Title="Compare versions in a GitHub or Azure DevOps repository" />
+    </div>
+
+    <span class="tb-separator" role="separator"></span>
+
+    <div class="tb-group" role="group" aria-label="View">
+        <ToolbarButton Icon="sideBySide" Text="Side by Side" Pressed="@(Target is not null && !Target.IsOverlay)" Disabled="@(Target is null)"
+                       Title="Show the old and new diagrams next to each other" OnClick="@(() => RunAsync(t => t.SetOverlayAsync(false)))" />
+        <ToolbarButton Icon="overlay" Text="Overlay" Pressed="@(Target?.IsOverlay == true)" Disabled="@(Target?.CanOverlay != true)"
+                       Title="Show one diagram with removed elements faded (flowcharts)" OnClick="@(() => RunAsync(t => t.SetOverlayAsync(true)))" />
+    </div>
+
+    <span class="tb-separator" role="separator"></span>
+
+    <div class="tb-group" role="group" aria-label="Zoom">
+        <ToolbarButton Icon="zoomIn" Text="Zoom In" Disabled="@(Target is null)" OnClick="@(() => RunAsync(t => t.ZoomAsync(1.25)))" />
+        <ToolbarButton Icon="zoomOut" Text="Zoom Out" Disabled="@(Target is null)" OnClick="@(() => RunAsync(t => t.ZoomAsync(0.8)))" />
+        <ToolbarButton Icon="fit" Text="Fit" Title="Fit the diagrams to their panes" Disabled="@(Target is null)" OnClick="@(() => RunAsync(t => t.FitAsync()))" />
+        <ToolbarButton Icon="sync" Text="Sync" Title="Pan and zoom both sides together" Pressed="@(Target is not null && !Target.IsOverlay ? Target.IsSynced : null)"
+                       Disabled="@(Target is null || Target.IsOverlay)" OnClick="@(() => RunAsync(t => t.SetSyncedAsync(!t.IsSynced)))" />
+        <ToolbarButton Icon="legend" Text="Legend" Title="Show what the highlight colours and badges mean" Pressed="@(Target?.HasLegend == true ? Target.IsLegendVisible : null)"
+                       Disabled="@(Target?.HasLegend != true)" OnClick="@(() => Run(t => t.SetLegendVisible(!t.IsLegendVisible)))" />
+    </div>
+
+    <span class="tb-separator" role="separator"></span>
+
+    <div class="tb-group" role="group" aria-label="Export">
+        <ToolbarButton Icon="exportSvg" Text="SVG" Title="Export the diagrams shown, with the legend, as an SVG image" Disabled="@(Target?.CanExport != true)"
+                       OnClick="@(() => RunAsync(t => t.ExportAsync("svg")))" />
+        <ToolbarButton Icon="exportPng" Text="PNG" Title="Export the diagrams shown, with the legend, as a PNG image" Disabled="@(Target?.CanExport != true)"
+                       OnClick="@(() => RunAsync(t => t.ExportAsync("png")))" />
+        <ToolbarButton Icon="exportMarkdown" Text="Markdown" Title="Export a Markdown summary of the changes, with the diagram embedded" Disabled="@(Target?.CanExport != true)"
+                       OnClick="@(() => RunAsync(t => t.ExportAsync("md")))" />
+    </div>
+</div>

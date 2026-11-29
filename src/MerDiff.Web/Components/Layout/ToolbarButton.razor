@@ -1,0 +1,22 @@
+@if (Href is not null)
+{
+    <a class="tb-button @(Pressed == true ? "pressed" : null)" href="@Href" title="@(Title ?? Text)"
+       aria-current="@(Pressed == true ? "page" : null)">
+        @Glyph
+        <span class="tb-text">@Text</span>
+    </a>
+}
+else
+{
+    <button type="button" class="tb-button @(Pressed == true ? "pressed" : null)" title="@(Title ?? Text)"
+            disabled="@Disabled" aria-pressed="@(Pressed?.ToString().ToLowerInvariant())" @onclick="OnClick">
+        @Glyph
+        <span class="tb-text">@Text</span>
+    </button>
+}
+
+@code {
+    private RenderFragment Glyph => @<svg class="tb-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+        @((MarkupString)IconPaths.GetValueOrDefault(Icon, ""))
+    </svg>;
+}

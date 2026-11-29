@@ -18,6 +18,7 @@ builder.Services.AddSingleton(_ => new RecentRepositoryStore(RecentRepositorySto
 builder.Services.AddHttpClient(RemoteSourceFactory.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddSingleton<RemoteSourceFactory>();
 builder.Services.AddScoped<RemoteCredentials>();
+builder.Services.AddScoped<DiffCommands>();
 
 var app = builder.Build();
 

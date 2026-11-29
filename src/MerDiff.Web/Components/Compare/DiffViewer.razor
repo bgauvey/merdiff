@@ -1,35 +1,4 @@
 <div class="diff-viewer">
-    <div class="toolbar" role="toolbar" aria-label="Diagram view">
-        @if (Overlay is not null)
-        {
-            <div class="btn-group btn-group-sm" role="group" aria-label="View">
-                <button type="button" class="btn @(_overlayMode ? "btn-outline-primary" : "btn-primary")"
-                        aria-pressed="@(!_overlayMode)" @onclick="() => SetOverlayMode(false)">Side by side</button>
-                <button type="button" class="btn @(_overlayMode ? "btn-primary" : "btn-outline-primary")"
-                        aria-pressed="@_overlayMode" @onclick="() => SetOverlayMode(true)">Overlay</button>
-            </div>
-        }
-        <div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => ZoomAsync(1.25)" title="Zoom in" aria-label="Zoom in">+</button>
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => ZoomAsync(0.8)" title="Zoom out" aria-label="Zoom out">−</button>
-            <button type="button" class="btn btn-outline-secondary" @onclick="FitAsync" title="Fit to view">Fit</button>
-        </div>
-        @if (!_overlayMode)
-        {
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="@_syncId" checked="@_synced" @onchange="OnSyncChangedAsync" />
-                <label class="form-check-label" for="@_syncId">Sync pan and zoom</label>
-            </div>
-        }
-        @if (ShowHighlightLegend)
-        {
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch" id="@_legendId" @bind="_showLegend" />
-                <label class="form-check-label" for="@_legendId">Legend</label>
-            </div>
-        }
-    </div>
-
     @if (_showLegend && ShowHighlightLegend)
     {
         <DiffLegend Overlay="_overlayMode" />
