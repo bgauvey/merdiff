@@ -2,7 +2,7 @@
 
 **A visual diff for Mermaid diagrams.** MerDiff renders two versions of a Mermaid diagram and highlights the nodes and edges that were added, removed or changed, right on the diagram, so you don't have to read a text diff and picture the chart in your head.
 
-> **Status:** Early development. Flowchart diffs work end to end from the file system: pick two files and see both diagrams side by side with highlighted changes and a clickable change list. Local Repo mode comes next.
+> **Status:** Early development. Flowchart diffs work end to end from the file system and from local Git repositories (any two of: working copy, staged, branches, tags and commits). Overlay view comes next.
 
 ## Why
 
@@ -59,7 +59,8 @@ flowchart LR
 
 - **Read only, everywhere.** MerDiff never commits, pushes or posts comments.
 - Remote connectors ask for read-only scopes. In v1, tokens are kept in memory for the session only, never written to disk, and never logged.
-- Content from the file system and from local repos stays on your machine.
+- Content from the file system and from local repos stays on your machine. The app refuses requests that don't come from this machine.
+- MerDiff remembers recently opened repository paths (paths only) in a small file in your application-data folder.
 
 ## Not in scope for v1
 
@@ -82,6 +83,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). T
 dotnet build              # build the solution
 dotnet test               # run the tests
 dotnet run --project src/MerDiff.Web   # start the web app
+dotnet run --project src/MerDiff.Web -- ~/source/my-repo   # start with a repository open
 ```
 
 ## Tech stack
@@ -89,7 +91,7 @@ dotnet run --project src/MerDiff.Web   # start the web app
 - **.NET 10** with a **Blazor Web App** that uses interactive server rendering, packaged as a `dotnet tool`
 - A purpose-built **C# Mermaid parser** for flowchart and sequence diagrams
 - **Mermaid.js 12.4.0** (bundled in `wwwroot/lib/mermaid`, pinned; see its README) for rendering only, called through JS interop
-- **LibGit2Sharp** for local Git history
+- **LibGit2Sharp 0.32** for local Git history (read only)
 - **xUnit** for tests
 
 ## Repository layout
@@ -98,11 +100,11 @@ dotnet run --project src/MerDiff.Web   # start the web app
 | --- | --- |
 | `MerDiff.slnx` | Solution file |
 | `src/MerDiff.Core/` | Diff engine: graph model, flowchart parser, matcher, classifier (Mermaid emitter planned) |
-| `src/MerDiff.Sources/` | File loading, Markdown block extraction and block pairing (local Git, GitHub and Azure DevOps connectors planned) |
+| `src/MerDiff.Sources/` | File loading, Markdown block extraction, block pairing and local Git access (GitHub and Azure DevOps connectors planned) |
 | `src/MerDiff.Web/` | Blazor web app: UI and rendering interop |
 | `test/MerDiff.Core.Tests/` | Engine tests: parser, diff engine, fixtures, performance |
 | `test/MerDiff.Sources.Tests/` | File loading and Markdown extraction tests |
-| `test/MerDiff.Tests/` | Web app tests (placeholder) |
+| `test/MerDiff.Tests/` | Web app tests |
 | `test/fixtures/<type>/<case>/` | Diagram pairs: `old.mmd`, `new.mmd` and `expected.json` |
 | `doc/` | Charter, design decisions, architecture overview, user and contributor guides |
 
