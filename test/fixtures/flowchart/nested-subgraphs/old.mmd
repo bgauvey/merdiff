@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph outer[Cloud]
+        subgraph inner[Cluster]
+            P1[Pod]
+        end
+        LB[Load balancer]
+    end
+    subgraph other[Region B]
+        Q[Queue]
+    end
+    LB --> P1

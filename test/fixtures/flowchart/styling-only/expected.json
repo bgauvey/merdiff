@@ -1,0 +1,8 @@
+{
+  "changes": [
+    { "element": "node", "id": "A", "change": "styleChanged", "properties": ["classes"] },
+    { "element": "node", "id": "C", "change": "styleChanged", "properties": ["style"] },
+    { "element": "edge", "id": "A->B", "change": "styleChanged", "properties": ["style"] }
+  ],
+  "diagramChanges": ["classDef:hot"]
+}

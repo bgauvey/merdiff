@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph front[Client]
+        UI[Web UI]
+    end
+    subgraph back[Backend]
+        API[API]
+        Cache[Edge cache]
+    end
+    subgraph data[Data]
+        DB[(Database)]
+    end
+    UI --> API
+    Cache --> API
+    API --> DB

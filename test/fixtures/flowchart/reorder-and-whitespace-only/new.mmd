@@ -1,0 +1,7 @@
+%% Same diagram: lines reordered, spacing changed, TD written as TB
+flowchart TB
+  D[Show   error] --> A
+  B -- Yes --> C[ "Save" ]
+
+  A[Start]-->B{Is it valid?}
+  B-->|"No"|D

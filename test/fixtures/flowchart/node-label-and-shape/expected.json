@@ -1,0 +1,7 @@
+{
+  "changes": [
+    { "element": "node", "id": "A", "change": "modified", "properties": ["label"] },
+    { "element": "node", "id": "B", "change": "modified", "properties": ["shape"] },
+    { "element": "node", "id": "C", "change": "modified", "properties": ["label", "shape"] }
+  ]
+}

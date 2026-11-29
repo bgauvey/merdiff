@@ -1,0 +1,5 @@
+{
+  "changes": [
+    { "element": "subgraph", "id": "inner", "change": "modified", "properties": ["parent"] }
+  ]
+}

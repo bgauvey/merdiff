@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MerDiff.Core/MerDiff.Core.csproj" />
+    <Project Path="src/MerDiff.Web/MerDiff.Web.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/MerDiff.Core.Tests/MerDiff.Core.Tests.csproj" />
+    <Project Path="test/MerDiff.Tests/MerDiff.Tests.csproj" />
+  </Folder>
+</Solution>

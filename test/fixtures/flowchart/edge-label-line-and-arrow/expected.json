@@ -1,0 +1,8 @@
+{
+  "changes": [
+    { "element": "edge", "id": "A->B", "change": "modified", "properties": ["line"] },
+    { "element": "edge", "id": "B->C", "change": "modified", "properties": ["label"] },
+    { "element": "edge", "id": "C->D", "change": "modified", "properties": ["line"] },
+    { "element": "edge", "id": "D->E", "change": "modified", "properties": ["arrow"] }
+  ]
+}

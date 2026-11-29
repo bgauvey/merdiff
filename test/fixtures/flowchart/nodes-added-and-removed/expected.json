@@ -1,0 +1,8 @@
+{
+  "changes": [
+    { "element": "node", "id": "X", "change": "removed" },
+    { "element": "node", "id": "D", "change": "added" },
+    { "element": "edge", "id": "B->X", "change": "removed" },
+    { "element": "edge", "id": "C->D", "change": "added" }
+  ]
+}

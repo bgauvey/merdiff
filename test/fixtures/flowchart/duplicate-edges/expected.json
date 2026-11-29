@@ -1,0 +1,5 @@
+{
+  "changes": [
+    { "element": "edge", "id": "A->B#2", "change": "added" }
+  ]
+}

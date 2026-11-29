@@ -1,0 +1,5 @@
+{
+  "changes": [
+    { "element": "node", "oldId": "gw", "id": "edge_gw", "change": "renamed", "properties": ["shape"] }
+  ]
+}

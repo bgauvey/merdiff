@@ -1,0 +1,10 @@
+flowchart TB
+    subgraph front[Frontend]
+        UI[Web UI]
+        Cache[Edge cache]
+    end
+    subgraph back[Backend]
+        API[API]
+    end
+    UI --> API
+    Cache --> API

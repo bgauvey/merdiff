@@ -1,0 +1,9 @@
+{
+  "changes": [
+    { "element": "subgraph", "id": "front", "change": "modified", "properties": ["title"] },
+    { "element": "subgraph", "id": "data", "change": "added" },
+    { "element": "node", "id": "Cache", "change": "modified", "properties": ["subgraph"] },
+    { "element": "node", "id": "DB", "change": "added" },
+    { "element": "edge", "id": "API->DB", "change": "added" }
+  ]
+}
