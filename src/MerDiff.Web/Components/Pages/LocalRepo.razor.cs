@@ -41,6 +41,8 @@ public sealed partial class LocalRepo : IDisposable
     private readonly List<string> _notes = [];
     private string? _loadError;
     private int _loadVersion;
+    private string? _oldSourceLabel;
+    private string? _newSourceLabel;
 
     /// <summary>Remembers recently opened repositories.</summary>
     [Inject]
@@ -227,6 +229,8 @@ public sealed partial class LocalRepo : IDisposable
         {
             _oldDocument = oldDocument;
             _newDocument = newDocument;
+            _oldSourceLabel = SourceLabel.For(_repo?.Info.Name, oldRevision, oldPath);
+            _newSourceLabel = SourceLabel.For(_repo?.Info.Name, newRevision, newPath);
         }
     }
 

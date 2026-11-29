@@ -31,6 +31,27 @@ public sealed class MermaidInterop : IAsyncDisposable
     public async Task<int> MarkSequenceAsync(ElementReference viewport, IReadOnlyList<SvgMark> marks) =>
         await (await _module.Value).InvokeAsync<int>("markSequence", viewport, marks);
 
+    /// <summary>Exports the diagrams in the given viewports as one SVG or PNG image and downloads it.</summary>
+    /// <param name="viewports">The panes to include, left to right.</param>
+    /// <param name="labels">A caption per pane, such as "Old" and "New".</param>
+    /// <param name="legend">The legend to draw, or empty for none.</param>
+    /// <param name="title">A line of text across the top of the image.</param>
+    /// <param name="fileName">The download's file name.</param>
+    /// <param name="format"><c>svg</c> or <c>png</c>.</param>
+    /// <returns>Null on success, otherwise an error message.</returns>
+    public async Task<string?> ExportImageAsync(
+        IReadOnlyList<ElementReference> viewports, IReadOnlyList<string> labels, IReadOnlyList<LegendItem> legend,
+        string title, string fileName, string format) =>
+        await (await _module.Value).InvokeAsync<string?>("exportImage", viewports, labels, legend, title, fileName, format);
+
+    /// <summary>Downloads text as a file.</summary>
+    /// <param name="fileName">The download's file name.</param>
+    /// <param name="text">The file content.</param>
+    /// <param name="mimeType">The content type, such as <c>text/markdown</c>.</param>
+    /// <returns>A task that completes when the download has started.</returns>
+    public async Task DownloadTextAsync(string fileName, string text, string mimeType) =>
+        await (await _module.Value).InvokeVoidAsync("downloadText", fileName, text, mimeType);
+
     /// <summary>Links two viewports so panning or zooming one moves the other while sync is on.</summary>
     /// <param name="a">The first viewport.</param>
     /// <param name="b">The second viewport.</param>

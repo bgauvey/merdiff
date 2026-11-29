@@ -42,6 +42,8 @@ public sealed partial class Remote
     private DiagramDocument? _newDocument;
     private readonly List<string> _notes = [];
     private int _loadVersion;
+    private string? _oldSourceLabel;
+    private string? _newSourceLabel;
 
     /// <summary>Creates GitHub and Azure DevOps sources.</summary>
     [Inject]
@@ -266,6 +268,8 @@ public sealed partial class Remote
         {
             _oldDocument = oldDocument;
             _newDocument = newDocument;
+            _oldSourceLabel = SourceLabel.For(_source?.Location.DisplayName, oldRevision, oldPath);
+            _newSourceLabel = SourceLabel.For(_source?.Location.DisplayName, newRevision, newPath);
         }
     }
 

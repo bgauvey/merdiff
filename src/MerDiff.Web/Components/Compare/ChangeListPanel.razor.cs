@@ -1,4 +1,5 @@
 using MerDiff.Core.Diffing;
+using MerDiff.Core.Reporting;
 using Microsoft.AspNetCore.Components;
 
 namespace MerDiff.Web.Components.Compare;
@@ -10,9 +11,6 @@ namespace MerDiff.Web.Components.Compare;
 /// </summary>
 public partial class ChangeListPanel
 {
-    private static readonly ChangeKind[] GroupOrder =
-        [ChangeKind.Added, ChangeKind.Removed, ChangeKind.Modified, ChangeKind.Renamed, ChangeKind.StyleChanged];
-
     private List<(ChangeKind Kind, List<ElementDiff> Items)> _groups = [];
     private int _total;
 
@@ -27,45 +25,22 @@ public partial class ChangeListPanel
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        _groups = GroupOrder
+        _groups = ChangeDescriptions.GroupOrder
             .Select(kind => (kind, Diff.Changes.Where(e => e.Change == kind).ToList()))
             .Where(g => g.Item2.Count > 0)
             .ToList();
         _total = Diff.Changes.Count() + Diff.DiagramChanges.Count;
     }
 
-    private static string Title(ChangeKind kind) => kind switch
-    {
-        ChangeKind.Added => "Added",
-        ChangeKind.Removed => "Removed",
-        ChangeKind.Modified => "Modified",
-        ChangeKind.Renamed => "Renamed",
-        ChangeKind.StyleChanged => "Styling only",
-        _ => "Unchanged",
-    };
+    private static string Title(ChangeKind kind) => ChangeDescriptions.Title(kind);
 
-    private static string Badge(ChangeKind kind) => kind switch
-    {
-        ChangeKind.Added => "+",
-        ChangeKind.Removed => "−",
-        ChangeKind.Modified => "~",
-        ChangeKind.Renamed => "→",
-        _ => "◇",
-    };
+    private static string Badge(ChangeKind kind) => ChangeDescriptions.Badge(kind);
 
     private static string CssFor(ChangeKind kind) => kind.ToString().ToLowerInvariant();
 
-    private static string DescribeId(ElementDiff e) =>
-        e.OldId is not null && e.NewId is not null && e.OldId != e.NewId ? $"{e.OldId} → {e.NewId}" : e.Id;
+    private static string DescribeId(ElementDiff e) => ChangeDescriptions.Id(e);
 
-    private static string DescribeProperty(string property) => property switch
-    {
-        "line" => "line style",
-        "arrow" => "arrow heads",
-        "linkStyle:default" => "default link style",
-        _ when property.StartsWith("classDef:", StringComparison.Ordinal) => $"classDef {property["classDef:".Length..]}",
-        _ => property,
-    };
+    private static string DescribeProperty(string property) => ChangeDescriptions.Property(property);
 
-    private static string Show(string? value) => string.IsNullOrEmpty(value) ? "(none)" : value;
+    private static string Show(string? value) => ChangeDescriptions.Value(value);
 }

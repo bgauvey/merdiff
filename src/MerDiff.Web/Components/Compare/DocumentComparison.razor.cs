@@ -26,6 +26,14 @@ public partial class DocumentComparison
     [Parameter]
     public DiagramDocument? NewDocument { get; set; }
 
+    /// <summary>What the old document is, such as its file name or <c>path at revision</c>; defaults to the file name.</summary>
+    [Parameter]
+    public string? OldSourceLabel { get; set; }
+
+    /// <summary>What the new document is; defaults to the file name.</summary>
+    [Parameter]
+    public string? NewSourceLabel { get; set; }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
@@ -75,6 +83,15 @@ public partial class DocumentComparison
         _oldText = oldBlock?.Text;
         _newText = newBlock?.Text;
         _outcome = oldBlock is null || newBlock is null ? null : DiffEngine.Compare(oldBlock.Text, newBlock.Text);
+    }
+
+    /// <summary>The source label, plus which block was compared when the file has several.</summary>
+    private static string Describe(string? label, DiagramDocument? document, int? index)
+    {
+        var text = label ?? document?.FileName ?? "";
+        return document is { Blocks.Count: > 1 } && index is { } i && i < document.Blocks.Count
+            ? $"{text}, diagram {i + 1} ({document.Blocks[i].Label})"
+            : text;
     }
 
     private static MermaidBlock? Selected(DiagramDocument? document, int? index) =>

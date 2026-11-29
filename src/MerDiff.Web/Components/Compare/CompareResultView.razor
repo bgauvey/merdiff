@@ -1,6 +1,21 @@
 @switch (Outcome)
 {
     case DiffOutcome.Compared compared:
+        <div class="export" role="group" aria-label="Export">
+            <span class="export-label">Export</span>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" disabled="@_exporting" @onclick="@(() => ExportImageAsync("svg"))"
+                        title="Download the diagrams shown, with the legend, as an SVG image">SVG</button>
+                <button type="button" class="btn btn-outline-secondary" disabled="@_exporting" @onclick="@(() => ExportImageAsync("png"))"
+                        title="Download the diagrams shown, with the legend, as a PNG image">PNG</button>
+                <button type="button" class="btn btn-outline-secondary" disabled="@_exporting" @onclick="() => ExportMarkdownAsync(compared)"
+                        title="Download a Markdown summary of the changes, with the diagram embedded">Markdown</button>
+            </div>
+            @if (_exportError is not null)
+            {
+                <span class="export-error" role="alert">@_exportError</span>
+            }
+        </div>
         <div class="workspace">
             <DiffViewer @ref="_view" OldSource="@compared.OldMermaid" NewSource="@compared.NewMermaid" Overlay="compared.Overlay"
                         OldMarks="SequenceMarks.For(compared.Diff, DiffSide.Old)" NewMarks="SequenceMarks.For(compared.Diff, DiffSide.New)" />

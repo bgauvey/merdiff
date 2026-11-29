@@ -10,3 +10,21 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.export {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.export-label {
+    font-size: 0.9rem;
+    color: #495057;
+}
+
+.export-error {
+    color: #b02a37;
+    font-size: 0.9rem;
+}

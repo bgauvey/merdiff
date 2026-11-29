@@ -24,7 +24,10 @@ function mermaidApi() {
     const theme = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "default";
     if (initializedTheme !== theme) {
         // 'strict' sanitizes labels and disables click callbacks: diagrams may come from untrusted repositories.
-        mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
+        // htmlLabels: false draws labels as SVG text rather than HTML (foreignObject). Browsers refuse to
+        // export a canvas that has drawn foreignObject content, so this is what makes PNG export work,
+        // and it keeps exported SVGs self-contained.
+        mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme, htmlLabels: false, flowchart: { htmlLabels: false } });
         initializedTheme = theme;
     }
 
@@ -370,4 +373,157 @@ export function markSequence(viewport, marks) {
     }
 
     return applied;
+}
+
+// ---- Export ----------------------------------------------------------------------------------
+// Builds one standalone SVG from the diagrams currently shown (side by side or overlay), with a
+// title and legend, then downloads it as SVG or PNG. Pan and zoom don't affect the export: each
+// diagram is copied at its natural size.
+
+/** The page's MerDiff highlight rules (sequence marks and badges), copied into exported SVGs. */
+function highlightCss() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+        let list;
+        try {
+            list = sheet.cssRules;
+        } catch {
+            continue; // stylesheets from other origins can't be read
+        }
+
+        for (const rule of list) {
+            if (/merdiff-(mark|text|badge)/.test(rule.cssText)) {
+                rules.push(rule.cssText);
+            }
+        }
+    }
+
+    return rules.join("\n");
+}
+
+function svgEl(name, attributes, text) {
+    const el = document.createElementNS(SVG_NS, name);
+    for (const [k, v] of Object.entries(attributes ?? {})) {
+        el.setAttribute(k, v);
+    }
+
+    if (text != null) {
+        el.textContent = text;
+    }
+
+    return el;
+}
+
+/**
+ * Composes the given viewports' diagrams into one SVG document.
+ * @param {Element[]} viewports the panes to include, left to right
+ * @param {string[]} labels a caption per pane, such as "Old" and "New"
+ * @param {Array<{symbol: string, label: string, stroke: string, fill: string, dash: string}>} legend
+ * @param {string} title a line of text across the top
+ * @returns {string} the SVG markup
+ */
+export function composeSvg(viewports, labels, legend, title) {
+    const diagrams = viewports.map(vp => stageOf(vp).querySelector("svg")).filter(Boolean);
+    if (diagrams.length === 0) {
+        throw new Error("There's no rendered diagram to export.");
+    }
+
+    const pad = 24, gap = 40, titleHeight = title ? 32 : 0, legendHeight = legend?.length ? 30 : 0, captionHeight = 22;
+    const sizes = diagrams.map(svg => ({ w: svg.width.baseVal.value, h: svg.height.baseVal.value }));
+    const width = pad * 2 + sizes.reduce((sum, s) => sum + s.w, 0) + gap * (sizes.length - 1);
+    const height = pad * 2 + titleHeight + legendHeight + captionHeight + Math.max(...sizes.map(s => s.h));
+    const font = "font-family: system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+    const out = svgEl("svg", { xmlns: SVG_NS, width, height, viewBox: `0 0 ${width} ${height}` });
+    out.append(svgEl("style", {}, highlightCss()));
+    out.append(svgEl("rect", { x: 0, y: 0, width, height, fill: "#ffffff" }));
+
+    let y = pad;
+    if (title) {
+        out.append(svgEl("text", { x: pad, y: y + 18, style: `${font}; font-size: 16px; font-weight: 600; fill: #212529` }, title));
+        y += titleHeight;
+    }
+
+    if (legend?.length) {
+        let x = pad;
+        for (const item of legend) {
+            out.append(svgEl("rect", {
+                x, y: y + 4, width: 24, height: 16, rx: 3,
+                fill: item.fill, stroke: item.stroke, "stroke-width": 3, "stroke-dasharray": item.dash || "none",
+            }));
+            out.append(svgEl("text", { x: x + 12, y: y + 16, "text-anchor": "middle", style: `${font}; font-size: 11px; font-weight: 700; fill: ${item.stroke}` }, item.symbol));
+            out.append(svgEl("text", { x: x + 30, y: y + 16, style: `${font}; font-size: 12px; fill: #495057` }, item.label));
+            x += 30 + item.label.length * 7 + 24;
+        }
+
+        y += legendHeight;
+    }
+
+    let x = pad;
+    diagrams.forEach((svg, i) => {
+        out.append(svgEl("text", { x, y: y + 14, style: `${font}; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; fill: #6c757d` },
+            (labels?.[i] ?? "").toUpperCase()));
+        const copy = svg.cloneNode(true);
+        copy.querySelectorAll(".merdiff-pulse").forEach(el => el.classList.remove("merdiff-pulse"));
+        copy.setAttribute("x", x);
+        copy.setAttribute("y", y + captionHeight);
+        copy.setAttribute("width", sizes[i].w);
+        copy.setAttribute("height", sizes[i].h);
+        out.append(copy);
+        x += sizes[i].w + gap;
+    });
+
+    return new XMLSerializer().serializeToString(out);
+}
+
+/** Draws SVG markup onto a canvas at the given scale and returns it as a PNG blob. */
+export async function svgToPng(svgText, scale) {
+    const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(img.width * scale);
+        canvas.height = Math.ceil(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        return await new Promise((resolve, reject) =>
+            canvas.toBlob(b => (b ? resolve(b) : reject(new Error("The browser couldn't create the PNG."))), "image/png"));
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+function download(blob, fileName) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/**
+ * Exports the shown diagrams as an SVG or PNG download.
+ * @returns {Promise<string|null>} null on success, otherwise an error message
+ */
+export async function exportImage(viewports, labels, legend, title, fileName, format) {
+    try {
+        const svg = composeSvg(viewports, labels, legend, title);
+        const blob = format === "png"
+            ? await svgToPng(svg, 2)
+            : new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        download(blob, fileName);
+        return null;
+    } catch (e) {
+        return String(e?.message ?? e);
+    }
+}
+
+/** Downloads text, such as the Markdown report, as a file. */
+export function downloadText(fileName, text, mimeType) {
+    download(new Blob([text], { type: `${mimeType};charset=utf-8` }), fileName);
 }

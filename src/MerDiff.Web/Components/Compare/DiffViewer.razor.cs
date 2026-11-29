@@ -75,6 +75,18 @@ public partial class DiffViewer
         }
     }
 
+    /// <summary>Exports what is shown (both panes side by side, or the overlay) as an image download, with the legend.</summary>
+    /// <param name="format"><c>svg</c> or <c>png</c>.</param>
+    /// <param name="fileName">The download's file name.</param>
+    /// <param name="title">A line of text across the top of the image.</param>
+    /// <returns>Null on success, otherwise an error message.</returns>
+    public Task<string?> ExportImageAsync(string format, string fileName, string title)
+    {
+        var labels = _overlayMode ? new[] { "Overlay" } : ["Old", "New"];
+        var legend = ShowHighlightLegend ? ExportLegend.For(_overlayMode) : [];
+        return Interop.ExportImageAsync(Viewports(), labels, legend, title, fileName, format);
+    }
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {

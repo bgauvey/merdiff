@@ -114,6 +114,13 @@ For unsupported diagram types (class, state, ER, others), or when one side fails
   - The change list, with a header naming both sources (file or ref, plus commit SHA).
   - The union diagram is embedded as a ```` ```mermaid ```` block, so the export renders in PR descriptions.
 
+*As built (step 8):*
+
+- Mermaid draws labels as SVG text (`htmlLabels: false`) everywhere, on screen and in exports.
+  - Browsers won't export a canvas that has drawn HTML labels (`foreignObject`), so this is what makes PNG export work. It also keeps exported SVGs self-contained.
+  - Labels that rely on HTML, such as Font Awesome icons or inline HTML tags, show as plain text.
+- Sequence diagrams embed both versions in the Markdown export, because they have no overlay and their highlights can't be written in Mermaid text.
+
 ## Testing
 
 - **Fixtures:** `test/fixtures/<type>/<case>/{old,new}.mmd` plus `expected.json` with the classified changes. xUnit runs one test per fixture folder.
